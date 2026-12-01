@@ -15,6 +15,15 @@ configMapGenerator:
         grafana_dashboard: "1"
       annotations:
         grafana_folder: tela
+  # İstemci performansı (docs/22 §4.4): oynatma hedefleri, ekran uçları, liste yenileme, çevrimiçi cihazlar
+  - name: tela-client-perf-dashboard
+    files:
+      - tela-client-perf.json=dashboard/client-perf.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: tela
 
 generatorOptions:
   disableNameSuffixHash: true

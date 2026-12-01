@@ -54,3 +54,79 @@ spec:
           labels: { severity: info, project: tela }
           annotations:
             summary: "EPG (şimdi/sonra) sorgularının %80'inden fazlası başarısız"
+    # İstemci performansı (tela-docs docs/22 §4.2, §4.4; olaylar POST /v1/telemetry/perf, pano "Tela — İstemci performansı").
+    # Her alarmda en az örnek koşulu var: az sayıda olayın p95'i gürültü üretmesin.
+    - name: tela-client-perf
+      rules:
+        - alert: TelaTtffAboveTargetPhone
+          expr: |
+            histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{namespace="tela-api",type="ttff",outcome="ok",kind="vod",device_class=~"phone|tablet"}[30m]))) > 1.5
+              and sum by (platform) (increase(tela_client_perf_seconds_count{namespace="tela-api",type="ttff",outcome="ok",kind="vod",device_class=~"phone|tablet"}[30m])) >= 20
+          for: 30m
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "TTFF p95 {{ $labels.platform }} telefonda {{ $value | humanizeDuration }} (hedef < 1,5 sn), 30 dakikadır"
+            description: "Oynat'tan ilk kareye (film). Sağlayıcı yavaşlığı mı (tüm platformlar) yoksa istemci sürümü mü (model/sürüm tablosu) panoda ayır."
+        - alert: TelaTtffAboveTargetTv
+          expr: |
+            histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{namespace="tela-api",type="ttff",outcome="ok",kind="vod",device_class="tv"}[30m]))) > 2.5
+              and sum by (platform) (increase(tela_client_perf_seconds_count{namespace="tela-api",type="ttff",outcome="ok",kind="vod",device_class="tv"}[30m])) >= 20
+          for: 30m
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "TTFF p95 {{ $labels.platform }} TV'de {{ $value | humanizeDuration }} (hedef < 2,5 sn), 30 dakikadır"
+            description: "Oynat'tan ilk kareye (film). Sağlayıcı yavaşlığı mı (tüm platformlar) yoksa istemci sürümü mü (model/sürüm tablosu) panoda ayır."
+        - alert: TelaPlaybackStalls
+          expr: |
+            sum by (platform) (increase(tela_client_perf_seconds_count{namespace="tela-api",type="stall"}[1h]))
+              / (sum by (platform) (increase(tela_client_play_seconds_total{namespace="tela-api"}[1h])) / 3600) > 2
+            and sum by (platform) (increase(tela_client_play_seconds_total{namespace="tela-api"}[1h])) > 3600
+          for: 30m
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "{{ $labels.platform }}: izleme saati başına {{ $value | printf \"%.1f\" }} takılma (eşik 2, hedef 0)"
+            description: "Son 1 saatte en az 1 saat izleme varken. Tek sağlayıcı/ağ mı yoksa yaygın mı: panoda platform ve tür (vod/live) kırılımı."
+        - alert: TelaClientPerfRejected
+          expr: |
+            sum(rate(tela_client_perf_rejected_total{namespace="tela-api"}[30m]))
+              / clamp_min(sum(rate(tela_client_perf_rejected_total{namespace="tela-api"}[30m])) + sum(rate(tela_client_perf_events_total{namespace="tela-api"}[30m])), 1e-9) > 0.2
+            and sum(increase(tela_client_perf_rejected_total{namespace="tela-api"}[30m])) > 50
+          for: 30m
+          labels: { severity: info, project: tela }
+          annotations:
+            summary: "Performans olaylarının %20'sinden fazlası reddediliyor (istemci contracts/client-perf.json'dan sapıyor; reason etiketine bak)"
+    # Ekran uçları (docs/22 §3.2; OTel http_server_request_duration_seconds). Kova sınırları 0,25/0,5 sn: 300 ms ara değer.
+    - name: tela-screens
+      rules:
+        - alert: TelaScreenEndpointSlow
+          expr: |
+            histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name="tela-api",http_route=~"/v1/sources/\\{id\\}/(home|browse|search|titles/\\{ref\\}|titles/\\{ref\\}/seasons/\\{number\\}|groups|groups/\\{ref\\}|live|play)"}[5m]))) > 0.3
+              and sum by (http_route) (increase(http_server_request_duration_seconds_count{k8s_namespace_name="tela-api",http_route=~"/v1/sources/\\{id\\}/(home|browse|search|titles/\\{ref\\}|titles/\\{ref\\}/seasons/\\{number\\}|groups|groups/\\{ref\\}|live|play)"}[15m])) >= 20
+          for: 15m
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "{{ $labels.http_route }} p95 {{ $value | humanizeDuration }} (eşik 300 ms), 15 dakikadır"
+            description: "Ekran uçlarının hedefi < 80–150 ms. Dizin yeniden kurulumu, veritabanı (db_client_connections_*) ya da katalog sorgusu; trace'lere bak."
+        - alert: TelaScreenEndpointErrors
+          expr: |
+            sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name="tela-api",http_route=~"/v1/sources/\\{id\\}/(home|browse|search|titles/\\{ref\\}|titles/\\{ref\\}/seasons/\\{number\\}|groups|groups/\\{ref\\}|live|play)",http_response_status_code=~"5.."}[10m]))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name="tela-api",http_route=~"/v1/sources/\\{id\\}/(home|browse|search|titles/\\{ref\\}|titles/\\{ref\\}/seasons/\\{number\\}|groups|groups/\\{ref\\}|live|play)"}[10m])), 1e-9) > 0.02
+            and sum(increase(http_server_request_duration_seconds_count{k8s_namespace_name="tela-api",http_route=~"/v1/sources/\\{id\\}/(home|browse|search|titles/\\{ref\\}|titles/\\{ref\\}/seasons/\\{number\\}|groups|groups/\\{ref\\}|live|play)"}[10m])) >= 20
+          for: 10m
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "Ekran uçlarında 5xx oranı {{ $value | humanizePercentage }} (eşik %2), 10 dakikadır"
+            description: "503 index.building dahil (tela_screen_index_total{outcome=\"building\"}): dizin kurulumu takıldıysa 503 sürer. Panoda route ve durum kırılımı."
+    # Liste yenileme (docs/22 §7.1): API (kullanıcı) ve catalog-worker (otomatik) toplamı.
+    - name: tela-refresh
+      rules:
+        - alert: TelaSourceRefreshFailing
+          expr: |
+            sum by (trigger) (increase(tela_source_refresh_total{outcome!~"ok|unchanged_.*|in_use|deferred|cancelled"}[1h]))
+              / clamp_min(sum by (trigger) (increase(tela_source_refresh_total{outcome!~"in_use|deferred"}[1h])), 1) > 0.5
+            and sum by (trigger) (increase(tela_source_refresh_total{outcome!~"ok|unchanged_.*|in_use|deferred|cancelled"}[1h])) >= 3
+          for: 15m
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "Liste yenileme ({{ $labels.trigger }}): son 1 saatte işlerin yarısından fazlası başarısız"
+            description: "outcome etiketi hata kodu (fetch_*, interrupted, internal_error, service_unavailable…). Sağlayıcı engeli, ağ çıkışı ya da süreç yeniden başlaması."

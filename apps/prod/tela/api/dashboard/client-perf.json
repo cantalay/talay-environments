@@ -1,0 +1,1438 @@
+{
+  "title": "Tela — İstemci performansı",
+  "uid": "tela-client-perf",
+  "description": "İstemci performans olayları (POST /v1/telemetry/perf, tela-core contracts/client-perf.json) ve ekran uçları; hedefler tela-docs docs/22 §4.2",
+  "tags": [
+    "talay",
+    "tela"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "platform",
+        "label": "Platform",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(tela_client_perf_seconds_count, platform)",
+          "refId": "platform"
+        },
+        "definition": "label_values(tela_client_perf_seconds_count, platform)",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Hedefler (docs/22 §4.2) — son 1 saat, p95",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "TTFF p95 — telefon (film)",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(tela_client_perf_seconds_bucket{type=\"ttff\",outcome=\"ok\",kind=\"vod\",device_class=~\"phone|tablet\",platform=~\"$platform\"}[1h])))"
+        }
+      ],
+      "description": "Hedef < 1,5 sn",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "TTFF p95 — TV (film)",
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(tela_client_perf_seconds_bucket{type=\"ttff\",outcome=\"ok\",kind=\"vod\",device_class=\"tv\",platform=~\"$platform\"}[1h])))"
+        }
+      ],
+      "description": "Hedef < 2,5 sn",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Kanal değiştirme p95",
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(tela_client_perf_seconds_bucket{type=\"channel_switch\",outcome=\"ok\",platform=~\"$platform\"}[1h])))"
+        }
+      ],
+      "description": "Hedef < 1 sn",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Sarma p95 (tamponda)",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(tela_client_perf_seconds_bucket{type=\"seek\",outcome=\"in_buffer\",platform=~\"$platform\"}[1h])))"
+        }
+      ],
+      "description": "Hedef < 300 ms; tampon dışı < 1,5 sn",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "İlk raf p95",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(tela_client_perf_seconds_bucket{type=\"first_shelf\",outcome=~\"ok|cached\",platform=~\"$platform\"}[1h])))"
+        }
+      ],
+      "description": "Süreç başlangıcından ilk rafın afişleriyle görünmesine",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Takılma / izleme saati",
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(tela_client_perf_seconds_count{type=\"stall\",platform=~\"$platform\"}[1h])) / (sum(increase(tela_client_play_seconds_total{platform=~\"$platform\"}[1h])) / 3600 > 0)"
+        }
+      ],
+      "description": "Ağ sağlamken hedef 0. Payda: istemcinin bildirdiği fiilen oynayan süre (play olayı)",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "Oynatma",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "TTFF p50 / p95 — platform",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"ttff\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p50 {{platform}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"ttff\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p95 {{platform}}"
+        }
+      ],
+      "description": "Oynat'a basıştan ilk kareye (başarılı). Çizgiler: 1,5 sn telefon, 2,5 sn TV hedefi",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1.5
+              },
+              {
+                "color": "red",
+                "value": 2.5
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "TTFF p95 — cihaz sınıfı ve tür (vod/live)",
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, device_class, kind) (rate(tela_client_perf_seconds_bucket{type=\"ttff\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "{{device_class}} {{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1.5
+              },
+              {
+                "color": "red",
+                "value": 2.5
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "TTFF hata / vazgeçme oranı — platform",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (platform, outcome) (rate(tela_client_perf_seconds_count{type=\"ttff\",outcome!=\"ok\",platform=~\"$platform\"}[$__rate_interval])) / ignoring(outcome) group_left() sum by (platform) (rate(tela_client_perf_seconds_count{type=\"ttff\",platform=~\"$platform\"}[$__rate_interval]))",
+          "legendFormat": "{{platform}} {{outcome}}"
+        }
+      ],
+      "description": "error: oynatılamadı; aborted: kullanıcı ilk kareden önce çıktı",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Kanal değiştirme p50 / p95 — platform",
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"channel_switch\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p50 {{platform}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"channel_switch\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p95 {{platform}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Sarma p95 — tamponda / tampon dışı",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, platform, outcome) (rate(tela_client_perf_seconds_bucket{type=\"seek\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "{{platform}} {{outcome}}"
+        }
+      ],
+      "description": "Hedef: tamponda < 300 ms, tampon dışı < 1,5 sn",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.3
+              },
+              {
+                "color": "red",
+                "value": 1.5
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Takılma / izleme saati — platform",
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (platform) (increase(tela_client_perf_seconds_count{type=\"stall\",platform=~\"$platform\"}[1h])) / (sum by (platform) (increase(tela_client_play_seconds_total{platform=~\"$platform\"}[1h])) / 3600 > 0)",
+          "legendFormat": "{{platform}}"
+        }
+      ],
+      "description": "Kayan 1 saat: takılma sayısı / fiilen izlenen saat",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Takılma süresi p50 / p95",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"stall\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p50 {{platform}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"stall\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p95 {{platform}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Yeniden bağlanma / izleme saati",
+      "gridPos": {
+        "x": 8,
+        "y": 30,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (platform, outcome) (increase(tela_client_perf_seconds_count{type=\"reconnect\",platform=~\"$platform\"}[1h])) / ignoring(outcome) group_left() (sum by (platform) (increase(tela_client_play_seconds_total{platform=~\"$platform\"}[1h])) / 3600 > 0)",
+          "legendFormat": "{{platform}} {{outcome}}"
+        }
+      ],
+      "description": "ok: kaldığı saniyeden kendiliğinden devam; failed: vazgeçildi",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Yeniden bağlanma süresi p95",
+      "gridPos": {
+        "x": 16,
+        "y": 30,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"reconnect\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "{{platform}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "İzlenen saat / saat — platform ve tür",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (platform, kind) (rate(tela_client_play_seconds_total{platform=~\"$platform\"}[$__rate_interval]))",
+          "legendFormat": "{{platform}} {{kind}}"
+        }
+      ],
+      "description": "Eşzamanlı izleyen sayısına yakın (izlenen saniye / saniye)",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 19,
+      "type": "table",
+      "title": "TTFF p95 — cihaz modeli ve sürüm (24 saat)",
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, platform, model, app_version) (increase(tela_client_perf_model_seconds_bucket{type=\"ttff\",platform=~\"$platform\"}[24h])))",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "description": "Model kısa izinli listeye göre kovalanır (TELA_PERF_MODELS); listede olmayan 'other'",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "p95"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Açılış ve arayüz",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Açılış (app_start) p50 / p95",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"app_start\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p50 {{platform}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"app_start\",outcome=\"ok\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p95 {{platform}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "İlk raf p50 / p95",
+      "gridPos": {
+        "x": 8,
+        "y": 46,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, platform, outcome) (rate(tela_client_perf_seconds_bucket{type=\"first_shelf\",outcome=~\"ok|cached\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p50 {{platform}} {{outcome}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, platform, outcome) (rate(tela_client_perf_seconds_bucket{type=\"first_shelf\",outcome=~\"ok|cached\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p95 {{platform}} {{outcome}}"
+        }
+      ],
+      "description": "cached: cihazdaki son ana sayfa yanıtından çizildi",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Uzun görevler (> 50 ms) / dk ve p95",
+      "gridPos": {
+        "x": 16,
+        "y": 46,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (platform) (rate(tela_client_perf_seconds_count{type=\"longtask\",platform=~\"$platform\"}[$__rate_interval])) * 60",
+          "legendFormat": "/dk {{platform}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, platform) (rate(tela_client_perf_seconds_bucket{type=\"longtask\",platform=~\"$platform\"}[$__rate_interval])))",
+          "legendFormat": "p95 sn {{platform}}"
+        }
+      ],
+      "description": "Ana iş parçacığı bütçesi: tek iş 50 ms'yi aşmaz (docs/22 §3.3)",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "p95.*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Olaylar / dk — tür",
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (type) (rate(tela_client_perf_events_total{platform=~\"$platform\"}[$__rate_interval])) * 60",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "Reddedilen olaylar ve partiler / dk",
+      "gridPos": {
+        "x": 12,
+        "y": 54,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (reason) (rate(tela_client_perf_rejected_total[$__rate_interval])) * 60",
+          "legendFormat": "red: {{reason}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (outcome) (rate(tela_client_perf_batches_total[$__rate_interval])) * 60",
+          "legendFormat": "parti: {{outcome}}"
+        }
+      ],
+      "description": "Red artışı: istemci contracts/client-perf.json'dan sapıyor (yeni tür/sonuç, ms aralığı)",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 26,
+      "type": "row",
+      "title": "Sunucu: ekran uçları (tela-api, OTel)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 27,
+      "type": "timeseries",
+      "title": "p95 gecikme — ekran uçları",
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"tela-api\",http_route=~\"/v1/sources/\\\\{id\\\\}/(home|browse|search|titles/\\\\{ref\\\\}|titles/\\\\{ref\\\\}/seasons/\\\\{number\\\\}|groups|groups/\\\\{ref\\\\}|live|play)\"}[$__rate_interval])))",
+          "legendFormat": "{{http_route}}"
+        }
+      ],
+      "description": "Alarm: p95 > 300 ms, 15 dk. Kova sınırları 0,25/0,5 sn: 300 ms ara değer (yaklaşık)",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.3
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 28,
+      "type": "timeseries",
+      "title": "İstek / sn — ekran uçları",
+      "gridPos": {
+        "x": 12,
+        "y": 62,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (http_route, http_response_status_code) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"tela-api\",http_route=~\"/v1/sources/\\\\{id\\\\}/(home|browse|search|titles/\\\\{ref\\\\}|titles/\\\\{ref\\\\}/seasons/\\\\{number\\\\}|groups|groups/\\\\{ref\\\\}|live|play)\"}[$__rate_interval]))",
+          "legendFormat": "{{http_route}} {{http_response_status_code}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 29,
+      "type": "timeseries",
+      "title": "5xx oranı — ekran uçları",
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (http_route) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"tela-api\",http_route=~\"/v1/sources/\\\\{id\\\\}/(home|browse|search|titles/\\\\{ref\\\\}|titles/\\\\{ref\\\\}/seasons/\\\\{number\\\\}|groups|groups/\\\\{ref\\\\}|live|play)\",http_response_status_code=~\"5..\"}[$__rate_interval])) / sum by (http_route) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"tela-api\",http_route=~\"/v1/sources/\\\\{id\\\\}/(home|browse|search|titles/\\\\{ref\\\\}|titles/\\\\{ref\\\\}/seasons/\\\\{number\\\\}|groups|groups/\\\\{ref\\\\}|live|play)\"}[$__rate_interval]))",
+          "legendFormat": "{{http_route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.02
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "503 index.building / dk",
+      "gridPos": {
+        "x": 8,
+        "y": 70,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(tela_screen_index_total{outcome=\"building\"}[$__rate_interval])) * 60",
+          "legendFormat": "dizin kuruluyor (503)"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"tela-api\",http_route=~\"/v1/sources/\\\\{id\\\\}/(home|browse|search|titles/\\\\{ref\\\\}|titles/\\\\{ref\\\\}/seasons/\\\\{number\\\\}|groups|groups/\\\\{ref\\\\}|live|play)\",http_response_status_code=\"503\"}[$__rate_interval])) * 60",
+          "legendFormat": "tüm 503"
+        }
+      ],
+      "description": "Kaynağın ekran dizini henüz yokken ekran uçları 503 index.building döner (yeniden denenebilir)",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Oynatma adresi sonuçları / dk",
+      "gridPos": {
+        "x": 16,
+        "y": 70,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (rate(tela_screen_play_total[$__rate_interval])) * 60",
+          "legendFormat": "{{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 32,
+      "type": "row",
+      "title": "Liste yenileme",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 78,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "Yenileme işleri — sonuç / saat",
+      "gridPos": {
+        "x": 0,
+        "y": 79,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (trigger, outcome) (increase(tela_source_refresh_total[1h]))",
+          "legendFormat": "{{trigger}} {{outcome}}"
+        }
+      ],
+      "description": "API (user) ve catalog-worker (auto) toplamı. ok/unchanged_*: başarılı; in_use, deferred: başlatılmadı; diğerleri hata kodu",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 34,
+      "type": "timeseries",
+      "title": "Koşan işler — aşama",
+      "gridPos": {
+        "x": 8,
+        "y": 79,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (state) (tela_source_refresh_jobs)",
+          "legendFormat": "{{state}}"
+        }
+      ],
+      "description": "Tablodan (süreçler arası); her süreç aynı sayıyı yayımlar, max alınır",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 35,
+      "type": "timeseries",
+      "title": "Yenileme süresi p50 / p95",
+      "gridPos": {
+        "x": 16,
+        "y": 79,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le, trigger) (rate(tela_source_refresh_seconds_bucket{result=~\"done|unchanged\"}[1h])))",
+          "legendFormat": "p50 {{trigger}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, trigger) (rate(tela_source_refresh_seconds_bucket{result=~\"done|unchanged\"}[1h])))",
+          "legendFormat": "p95 {{trigger}}"
+        }
+      ],
+      "description": "İndirme yuvası beklemesi dahil, baştan sona",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 36,
+      "type": "row",
+      "title": "Çevrimiçi",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 37,
+      "type": "timeseries",
+      "title": "Çevrimiçi cihazlar — platform ve durum",
+      "gridPos": {
+        "x": 0,
+        "y": 88,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (platform, state) (tela_presence_online_devices)",
+          "legendFormat": "{{platform}} {{state}}"
+        }
+      ],
+      "description": "Varlık nabzı (ön planda) ve oynatma oturumları; 150 sn nabızsız cihaz çevrimdışı",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 38,
+      "type": "stat",
+      "title": "Çevrimiçi hesap",
+      "gridPos": {
+        "x": 16,
+        "y": 88,
+        "w": 4,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(tela_presence_online_accounts)"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 39,
+      "type": "stat",
+      "title": "İzleyen cihaz",
+      "gridPos": {
+        "x": 20,
+        "y": 88,
+        "w": 4,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by (platform) (tela_presence_online_devices{state=\"watching\"}))"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    }
+  ]
+}
