@@ -6,8 +6,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/conquest-server
-  tag: "sha-bfbf1ed"
-  digest: "sha256:639017b884d7d999df1ef496e5e63e7ca5bed102336ffaa06e51362a34a87534"
+  tag: "sha-c0fc24c"
+  digest: "sha256:4e8d799317f45a6bf153232e2174a83074a4e1bcf10af55db5dcb735258f08bc"
   pullPolicy: IfNotPresent
 
 registrySecret:
