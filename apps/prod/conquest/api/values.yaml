@@ -6,8 +6,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/conquest-server
-  tag: "sha-6e021f1"
-  digest: "sha256:b7fed250ea487dcb17a2bc3a4f32bd6cc8004aa58e38e1cd944696010a1dc872"
+  tag: "sha-bfbf1ed"
+  digest: "sha256:639017b884d7d999df1ef496e5e63e7ca5bed102336ffaa06e51362a34a87534"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -36,6 +36,11 @@ config:
   Conquest__Orleans__Clustering: Localhost
   Conquest__Orleans__Storage: AdoNet
   DB_POOL_MAX: "8"
+  # Yasal sayfalar (docs/42 §3.1, legal/README): veri sorumlusu, adresi ve iletişim adresleri.
+  Conquest__Site__Publisher: Ali Can Talay
+  Conquest__Site__Address: "Göksu Mah. 5322. Sokak No: 3, Etimesgut / Ankara, Türkiye"
+  Conquest__Site__ContactEmail: support@colonycon.art
+  Conquest__Site__PrivacyEmail: kvkk@colonycon.art
   # Paylaşımlı düğüm: iş istasyonu GC'si (sunucu GC'si 8 çekirdekte gereksiz bellek ayırır).
   DOTNET_gcServer: "0"
   DOTNET_GCConserveMemory: "5"

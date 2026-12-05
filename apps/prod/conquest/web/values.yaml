@@ -7,8 +7,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/conquest-web
-  tag: "sha-6e021f1"
-  digest: "sha256:b805559ae4c91f60b4484448851e91f341e6d4522ea2abb7855e3f196ec7c879"
+  tag: "sha-bfbf1ed"
+  digest: "sha256:015daabf40822072fe2ae25f8436d89703e7e44fdea3dad418674d36fbb38a48"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -23,7 +23,7 @@ containerPort: 8080
 runtimeConfig:
   IOS_URL: ""
   GOOGLE_PLAY_URL: ""
-  CONTACT_EMAIL: ""
+  CONTACT_EMAIL: support@colonycon.art
   PRESS_EMAIL: ""
 
 nginx:
