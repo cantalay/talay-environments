@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-3e88c1f"
-  digest: "sha256:6a3beada58563328d58e58cab40526c114e9799f724e3bc7fcdedeb4c78b0e65"
+  tag: "sha-19d602c"
+  digest: "sha256:2372c3e380955a2bda815118609054c6ee784f6495939da1005f7ca156b02a54"
   pullPolicy: IfNotPresent
 
 registrySecret:
