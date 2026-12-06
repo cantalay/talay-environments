@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-ac4c158"
-  digest: "sha256:5900d1e55dd85fe82ddd3cc464e7f99cc3da9ce12e946e2a0a7e96092bc13b8f"
+  tag: "sha-b9b14bf"
+  digest: "sha256:cea33808c9728f4133e31bcb1561ca996eda9d7168631043fcdfe1355c589e7a"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -22,7 +22,7 @@ runtime:
   java:
     agent:
       enabled: true
-    toolOptions: "-Xms64m -Xmx448m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000"
+    toolOptions: "-Xms64m -Xmx192m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000"
 
 containerPort: 8080
 
@@ -35,6 +35,7 @@ config:
   CORS_ORIGINS: https://admin.telatv.net,https://admin.tela.cantalay.com
   TELA_MIGRATE: "false"
   TELA_CATALOG_INGEST: "true"
+  TELA_SOURCE_REFRESH_WORKER: "true"
   TELA_CATALOG_WORKERS: "3"
   TELA_CATALOG_CONTACT: ops@cantalay.com
   TELA_DEMO_PUBLIC_BASE: https://api.telatv.net/demo

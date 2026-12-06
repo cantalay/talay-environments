@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-ac4c158"
-  digest: "sha256:5900d1e55dd85fe82ddd3cc464e7f99cc3da9ce12e946e2a0a7e96092bc13b8f"
+  tag: "sha-b9b14bf"
+  digest: "sha256:cea33808c9728f4133e31bcb1561ca996eda9d7168631043fcdfe1355c589e7a"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -36,6 +36,7 @@ config:
   TELA_PAIR_URI: https://telatv.net/pair
   TELA_COUNTRY_HEADER: ""          # GeoIP başlığı veren kenar katmanı gelince (docs/01 §3)
   TELA_CATALOG_INGEST: "false"
+  TELA_SOURCE_REFRESH_WORKER: "false"
   TELA_CATALOG_CONTACT: ops@cantalay.com
   # Demo paneli (ADR-T024): istemciler bu adresten alır; videolar iç servisten (tela-demo-media) aktarılır
   TELA_DEMO_PUBLIC_BASE: https://api.telatv.net/demo
