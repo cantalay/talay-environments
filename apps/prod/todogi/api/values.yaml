@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/todogi-server
-  tag: "sha-7396667"
-  digest: "sha256:cb9d7117d7c56bd21ca3a3a9c36716f666360927399825639f147a41415440ba"
+  tag: "sha-3c510a1"
+  digest: "sha256:28d74474418f2c91956aca2e5bca2b6775daf5f0de29ad1057b34bc3089f515b"
   pullPolicy: IfNotPresent
 
 registrySecret:
