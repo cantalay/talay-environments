@@ -7,8 +7,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-web
-  tag: "sha-076942c"
-  digest: "sha256:c2133c50d015df005db85e06660386f4fa60dea2f293c06e6174635cba5250ed"
+  tag: "sha-10b118d"
+  digest: "sha256:fe34f324edde1b63ab90f2e0d8cc074e3d7e67b9a2abe2a0385dc13271ca003f"
   pullPolicy: IfNotPresent
 
 registrySecret:
