@@ -130,3 +130,32 @@ spec:
           annotations:
             summary: "Liste yenileme ({{ $labels.trigger }}): son 1 saatte işlerin yarısından fazlası başarısız"
             description: "outcome etiketi hata kodu (fetch_*, interrupted, internal_error, service_unavailable…). Sağlayıcı engeli, ağ çıkışı ya da süreç yeniden başlaması."
+    # OTA güncellemeleri (tela-docs docs/23 §3.3)
+    - name: tela-ota
+      rules:
+        - alert: TelaOtaSigningNotReady
+          expr: min by (kind) (tela_ota_signing_ready{namespace="tela-api"}) == 0
+          for: 5m
+          labels: { severity: critical, project: tela }
+          annotations:
+            summary: "OTA {{ $labels.kind }} imzası hazır değil: o türün manifest ucu 503 (anahtar Vault'ta yok ya da gömülü açık anahtarla eşleşmiyor)"
+            description: "Açılış logunda 'ota: açık; imza …' satırına bak. Anahtar: Vault kv/apps/tela/api; açık anahtar/parmak izi values config'te."
+        - alert: TelaOtaManifestErrors
+          expr: |
+            sum(rate(tela_ota_manifest_requests_total{namespace="tela-api",result=~"unavailable|error"}[10m]))
+              / clamp_min(sum(rate(tela_ota_manifest_requests_total{namespace="tela-api"}[10m])), 1e-9) > 0.05
+          for: 10m
+          labels: { severity: critical, project: tela }
+          annotations:
+            summary: "OTA manifest isteklerinin %5'inden fazlası başarısız (cihazlar güncelleme alamıyor)"
+        - alert: TelaOtaAdminAuthFailures
+          expr: sum(increase(tela_ota_admin_auth_failures_total{namespace="tela-api"}[15m])) > 10
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "OTA yönetim ucunda 15 dk'da {{ $value | printf \"%.0f\" }} başarısız kimlik (belirteç deneme?)"
+        - alert: TelaOtaStorageLarge
+          expr: max(tela_ota_storage_bytes{namespace="tela-api"}) > 300 * 1024 * 1024
+          for: 1h
+          labels: { severity: warning, project: tela }
+          annotations:
+            summary: "OTA varlıkları {{ $value | humanize1024 }}B (temizlik çalışıyor mu? catalog-worker ota_gc)"
