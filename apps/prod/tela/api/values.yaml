@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-b75c575"
-  digest: "sha256:758a9d2bb1194e4d296cfb963cf164c1594cf12bc38521132e8d421d0ba107ab"
+  tag: "sha-806357f"
+  digest: "sha256:3fe80e999c5ff6e18ae43369b203d62a4d17fa4d5461004b66848adf7140e8d8"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -43,6 +43,12 @@ config:
   TELA_DEMO_MEDIA_URL: http://tela-demo-media.tela-demo-media.svc.cluster.local
   DB_POOL_SIZE: "8"
   TELA_CATALOG_DB_POOL: "6"
+  # OTA güncellemeleri (tela-docs docs/23, ADR-T031). Gizliler (imza anahtarları, belirteç özetleri) Vault apps/tela/api'den.
+  TELA_OTA_ENABLED: "true"
+  TELA_OTA_PUBLIC_URL: https://api.telatv.net/ota
+  TELA_OTA_CHANNELS: production,preview
+  TELA_OTA_EXPO_CERT_SHA256: 9ff382fde1aea07fa8b339097727c65192372e693b296468c7f92fc12231a162
+  TELA_OTA_TV_PUBLIC_KEY: cQKXrX10Sy6UW3gv3qpIkekGbNgjqC1gUMXh7pnkBZA=
 
 externalSecret:
   enabled: true

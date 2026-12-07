@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-b75c575"
-  digest: "sha256:758a9d2bb1194e4d296cfb963cf164c1594cf12bc38521132e8d421d0ba107ab"
+  tag: "sha-806357f"
+  digest: "sha256:3fe80e999c5ff6e18ae43369b203d62a4d17fa4d5461004b66848adf7140e8d8"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -41,6 +41,9 @@ config:
   TELA_DEMO_PUBLIC_BASE: https://api.telatv.net/demo
   DB_POOL_SIZE: "5"
   TELA_CATALOG_DB_POOL: "6"
+  # OTA günlük temizliği (docs/23 §3.3); imza anahtarı gerekmez
+  TELA_OTA_ENABLED: "true"
+  TELA_OTA_GC: "true"
 
 externalSecret:
   enabled: true
