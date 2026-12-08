@@ -1,0 +1,6 @@
+name: bscoach-web
+environment: prod
+namespace: bscoach-web
+chartPath: charts/talay-web
+valuesFile: apps/prod/bscoach/web/values.yaml
+manifestsPath: apps/prod/bscoach/web
