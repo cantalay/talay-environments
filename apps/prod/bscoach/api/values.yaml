@@ -1,0 +1,111 @@
+# BS Coach API (cantalay/bs-coach-be, talay.yaml): REST /v1/*, OTA /updates/*, /v1/app/config. NestJS + Fastify, Node 24.
+# Tek imaj (bscoach-server), süreç türü APP_PROCESS_TYPE ile (chart'ta command yok; imaj CMD dist/main.js).
+# Migration'ları açılışta advisory lock ile kendisi koşar (RUN_MIGRATIONS); worker bekler. Giriş auth-gateway üzerinden
+# (realm bscoach, istemci bscoach-gateway). NOTIFY_API_KEY Vault'ta henüz yok → bildirim kapalı açılır (uyarı logu).
+fullnameOverride: bscoach-api
+environment: prod
+partOf: bscoach
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cantalay/bscoach-server
+  tag: "sha-2fe2734"
+  digest: "sha256:e3ce543d03c0c23eb78a901b8bbeb1bc82ad5e20ae9901a7e94b4b8deb2983eb"
+  pullPolicy: IfNotPresent
+
+registrySecret:
+  enabled: true
+  remoteKey: platform/registry/ghcr
+  targetName: ghcr-pull
+
+runtime:
+  type: node
+  node:
+    autoInstrumentation:
+      enabled: true
+
+containerPort: 8080
+
+config:
+  NODE_ENV: production
+  APP_PROCESS_TYPE: api
+  RUN_MIGRATIONS: "true"
+  CORS_ORIGINS: https://bscoach.cantalay.com
+  AUTH_ISSUER: https://auth.cantalay.com/realms/bscoach
+  AUTH_AUDIENCE: bscoach-api
+  AUTH_ALLOWED_AZP: bscoach-gateway
+  KEYCLOAK_ADMIN_CLIENT_ID: bscoach-backend
+  AUTH_GATEWAY_URL: https://auth.cantalay.com/auth/bscoach
+  PUBLIC_API_URL: https://api.bscoach.cantalay.com
+  PUBLIC_WEB_URL: https://bscoach.cantalay.com
+  NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
+  # OTA (/updates): sertifika bs-coach-app/apps/app/certs/updates-certificate.pem; özel anahtar Vault OTA_SIGNING_KEY,
+  # yayın belirteçleri UPDATES_PUBLISH_TOKENS (apps/bscoach/api).
+  UPDATES_ENABLED: "true"
+  UPDATES_PUBLIC_URL: https://api.bscoach.cantalay.com/updates
+  UPDATES_CHANNELS: production,preview
+  UPDATES_CODE_SIGNING_KEYID: main
+  UPDATES_CODE_SIGNING_CERT_SHA256: "8a5d3dbb344e6df2c2db27dafa3dc52fde995f4977c0b957c044950064d2e4ac"
+  # Zorunlu güncelleme / bakım (değişiklik = Git commit)
+  APP_MIN_VERSION_IOS: "1.0.0"
+  APP_MIN_VERSION_ANDROID: "1.0.0"
+  APP_LATEST_VERSION_IOS: "1.0.0"
+  APP_LATEST_VERSION_ANDROID: "1.0.0"
+  WEB_BUILD_ID: ""
+  OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
+  OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
+
+# Vault'a yeni sır eklenince (ör. NOTIFY_API_KEY) pod env'i yenilensin diye artırılır.
+podAnnotations:
+  talay.io/secrets-rev: "2026-12-08-initial"
+
+externalSecret:
+  enabled: true
+  remoteKey: apps/bscoach/api
+  targetName: bscoach-api-secrets
+
+observability:
+  enabled: true
+  serviceName: bscoach-api
+  samplingRatio: "0.25"
+
+probes:
+  startup:
+    enabled: true
+    path: /health/startup
+    failureThreshold: 30
+    periodSeconds: 2
+  readiness:
+    enabled: true
+    path: /health/ready
+    periodSeconds: 10
+  liveness:
+    enabled: true
+    path: /health/live
+    periodSeconds: 20
+
+serviceMonitor:
+  enabled: true
+  path: /metrics
+  interval: 30s
+
+ingress:
+  enabled: false
+
+rollingUpdate:
+  maxSurge: 1
+  maxUnavailable: 0
+preStopSleepSeconds: 5
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 192Mi
+  limits:
+    memory: 384Mi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false

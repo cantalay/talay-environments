@@ -1,0 +1,55 @@
+# BS Coach worker alarmları (talay-observability şablonu + ToDoGi deseni).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bscoach-worker-alerts
+  labels:
+    app.kubernetes.io/name: bscoach-worker
+    app.kubernetes.io/part-of: bscoach
+    talay.io/environment: prod
+spec:
+  groups:
+    - name: bscoach-worker
+      rules:
+        - alert: TalayAppDown
+          expr: sum(up{namespace="bscoach-worker"}) == 0
+          for: 5m
+          labels: { severity: critical, project: bscoach }
+          annotations:
+            summary: "bscoach-worker scrape hedefi 5 dakikadır ayakta değil"
+        - alert: TalayAppCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total{namespace="bscoach-worker"}[15m]) > 3
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "bscoach-worker içinde pod 15 dakikada 3'ten fazla yeniden başladı"
+        # Zamanlayıcı düzenli kalp atışı yazar; pod ayakta ama zamanlayıcı durmuşsa (migration bekleniyor, döngü kilitli).
+        - alert: BscoachWorkerStalled
+          expr: |
+            (time() - max(bscoach_worker_heartbeat_timestamp_seconds{namespace="bscoach-worker"})) > 300
+            or absent(bscoach_worker_heartbeat_timestamp_seconds{namespace="bscoach-worker"})
+          for: 5m
+          labels: { severity: critical, project: bscoach }
+          annotations:
+            summary: "bscoach-worker zamanlayıcısı 5 dakikadır kalp atışı yazmıyor"
+        - alert: BscoachOutboxLagging
+          expr: max(bscoach_outbox_oldest_age_seconds{namespace="bscoach-worker"}) >= 60
+          for: 10m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "bscoach outbox: yayımlanmamış en eski olay {{ $value | humanizeDuration }}"
+        - alert: BscoachRedisDown
+          expr: min by (namespace) (bscoach_redis_up{namespace="bscoach-worker"}) == 0
+          for: 5m
+          labels: { severity: critical, project: bscoach }
+          annotations:
+            summary: "{{ $labels.namespace }}: Redis bağlantısı 5 dakikadır yok"
+        - alert: BscoachMemoryNearLimit
+          expr: |
+            max by (namespace, pod, container) (container_memory_working_set_bytes{namespace="bscoach-worker",container!="",container!="POD"})
+              / on (namespace, pod, container)
+            max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace="bscoach-worker",resource="memory"})
+              > 0.9
+          for: 15m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "{{ $labels.pod }}: bellek limitin {{ $value | humanizePercentage }}'i (> %90, 15 dk)"

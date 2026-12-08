@@ -1,0 +1,86 @@
+# BS Coach worker (api ile aynı imaj, APP_PROCESS_TYPE=worker): zamanlanmış işler (Redis kilitli), outbox → pub/sub,
+# hesap silme Keycloak yeniden denemesi. Ingress yok; migration yok (api koşar, worker bekler).
+# notify-api (8081) erişimi notify tarafı NetworkPolicy'sinde açık (apps/prod/notify/api/values.yaml).
+fullnameOverride: bscoach-worker
+environment: prod
+partOf: bscoach
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cantalay/bscoach-server
+  tag: "sha-2fe2734"
+  digest: "sha256:e3ce543d03c0c23eb78a901b8bbeb1bc82ad5e20ae9901a7e94b4b8deb2983eb"
+  pullPolicy: IfNotPresent
+
+registrySecret:
+  enabled: true
+  remoteKey: platform/registry/ghcr
+  targetName: ghcr-pull
+
+runtime:
+  type: node
+  node:
+    autoInstrumentation:
+      enabled: true
+
+containerPort: 8080
+
+config:
+  NODE_ENV: production
+  APP_PROCESS_TYPE: worker
+  RUN_MIGRATIONS: "false"
+  AUTH_ISSUER: https://auth.cantalay.com/realms/bscoach
+  KEYCLOAK_ADMIN_CLIENT_ID: bscoach-backend
+  NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
+  OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
+  OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
+
+podAnnotations:
+  talay.io/secrets-rev: "2026-12-08-initial"
+
+externalSecret:
+  enabled: true
+  remoteKey: apps/bscoach/worker
+  targetName: bscoach-worker-secrets
+
+observability:
+  enabled: true
+  serviceName: bscoach-worker
+  samplingRatio: "0.10"
+
+probes:
+  startup:
+    enabled: true
+    path: /health/startup
+    # Worker, api'nin migration'ı uygulamasını bekler; 60 sn'de öldürülmesin.
+    failureThreshold: 150
+    periodSeconds: 2
+  readiness:
+    enabled: true
+    path: /health/ready
+    periodSeconds: 10
+  liveness:
+    enabled: true
+    path: /health/live
+    periodSeconds: 20
+
+serviceMonitor:
+  enabled: true
+  path: /metrics
+  interval: 30s
+
+ingress:
+  enabled: false
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
