@@ -1,0 +1,50 @@
+# BS Coach PLATFORM PANELİ (İP-11; Z01–Z03, Z05, Z06): bs-coach-app'in AYNI web imajı, ayrı host ve ayrı yüzey
+# (runtimeConfig SURFACE=platform → yalnız /platform/* rotaları; uygulama yüzeyi açılmaz). Uçlar api /v1/platform/*,
+# yalnız Keycloak realm rolü platform_admin (elle atanır). Giriş auth-gateway /auth/bscoach (Keycloak sayfası yok).
+# Web bileşeniyle birlikte güncellenir: image tag+digest ve BUILD_ID web values'ıyla AYNI tutulur.
+fullnameOverride: bscoach-admin
+environment: prod
+partOf: bscoach
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cantalay/bscoach-web
+  tag: "sha-7120073"
+  digest: "sha256:a66a75d5a128e050cbbc104fee89fd250333e335f01bfddceae3fa7cefad6b81"
+  pullPolicy: IfNotPresent
+
+registrySecret:
+  enabled: true
+  remoteKey: platform/registry/ghcr
+  targetName: ghcr-pull
+
+containerPort: 8080
+
+runtimeConfig:
+  API_URL: https://api.bscoach.cantalay.com
+  AUTH_URL: https://auth.cantalay.com
+  AUTH_REALM: bscoach
+  WEB_URL: https://admin.bscoach.cantalay.com
+  BUILD_ID: "sha-7120073"
+  SURFACE: platform
+
+nginx:
+  existingConfigMap: bscoach-admin-nginx
+  configRevision: "1"
+
+networkPolicy:
+  enabled: true
+  denyEgress: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false

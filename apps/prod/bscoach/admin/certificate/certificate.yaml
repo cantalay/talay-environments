@@ -1,0 +1,19 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bscoach-admin-tls
+  labels:
+    app.kubernetes.io/name: bscoach-admin
+    app.kubernetes.io/part-of: bscoach
+    talay.io/environment: prod
+spec:
+  secretName: bscoach-admin-tls
+  dnsNames:
+    - admin.bscoach.cantalay.com
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt
+  usages:
+    - digital signature
+    - key encipherment
