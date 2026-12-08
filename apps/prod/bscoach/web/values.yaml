@@ -1,6 +1,7 @@
 # BS Coach web (cantalay/bs-coach-app, Expo web export): SPA; API https://api.bscoach.cantalay.com, giriş auth-gateway
 # /auth/bscoach (Keycloak sayfası yok). Güvenlik başlıkları, CSP ve SPA dönüşü nginx/default.conf'ta.
 # BUILD_ID api values'taki WEB_BUILD_ID ile aynı tutulur (farklıysa "yeni sürüm hazır" şeridi).
+# Aynı imaj platform paneli bileşeninde (admin/values.yaml, İP-11) — tag, digest ve BUILD_ID birlikte güncellenir.
 fullnameOverride: bscoach-web
 environment: prod
 partOf: bscoach
@@ -8,8 +9,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-web
-  tag: "sha-ae5d32a"
-  digest: "sha256:67e770326e1e18d3941cb4ef303f89b63311129cfcb24fd282cc79bbebf7b908"
+  tag: "sha-7120073"
+  digest: "sha256:a66a75d5a128e050cbbc104fee89fd250333e335f01bfddceae3fa7cefad6b81"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -24,7 +25,7 @@ runtimeConfig:
   AUTH_URL: https://auth.cantalay.com
   AUTH_REALM: bscoach
   WEB_URL: https://bscoach.cantalay.com
-  BUILD_ID: "sha-ae5d32a"
+  BUILD_ID: "sha-7120073"
 
 nginx:
   existingConfigMap: bscoach-web-nginx

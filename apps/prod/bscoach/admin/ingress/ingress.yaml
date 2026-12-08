@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bscoach-admin
+  labels:
+    app.kubernetes.io/name: bscoach-admin
+    app.kubernetes.io/part-of: bscoach
+    talay.io/environment: prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: bscoach-admin-tls
+      hosts:
+        - admin.bscoach.cantalay.com
+  rules:
+    - host: admin.bscoach.cantalay.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bscoach-admin
+                port:
+                  number: 80
