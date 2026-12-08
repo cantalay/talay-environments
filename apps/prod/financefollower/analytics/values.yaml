@@ -5,8 +5,8 @@ replicaCount: 1                 # zamanlanmış işler ve komut tüketicisi tek 
 
 image:
   repository: ghcr.io/cantalay/finance-follower-analytics
-  tag: "sha-6ff9347"
-  digest: "sha256:84424c0c61e364f7c37945aca8b9106da27e69df4dbda61a1a4612345eacc7da"
+  tag: "sha-56d7720"
+  digest: "sha256:fe1f0bce313a360d04cc22f7c82519790100c6213ed2b594f449fe763f24e0a2"
   pullPolicy: IfNotPresent
 
 registrySecret:
