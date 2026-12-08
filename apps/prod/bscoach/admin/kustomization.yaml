@@ -1,8 +1,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-resources:
-  - certificate/certificate.yaml
-  - ingress/ingress.yaml
+# DNS A kaydı (admin.bscoach.cantalay.com → 152.53.66.101) gelene kadar Certificate + Ingress devre dışı (İP-11;
+# HTTP-01 tekrarları Let's Encrypt sınırına takılmasın). DNS doğrulanınca iki satırı geri ekle.
+resources: []
+#  - certificate/certificate.yaml
+#  - ingress/ingress.yaml
 
 configMapGenerator:
   - name: bscoach-admin-nginx
