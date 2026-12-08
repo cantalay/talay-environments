@@ -24,7 +24,7 @@ containerPort: 8080
 # Gateway'in hizmet verdiği ek realm'ler (Vault kv/apps/todogi/keycloak GATEWAY_REALMS_<REALM>_ADMINCLIENTSECRET).
 # Env yalnız başlangıçta okunur: realm eklerken bu listeyi güncellemek rollout'u tetikler.
 podAnnotations:
-  talay.io/gateway-realms: "vitafinder,financefollower,conquest,notify,tela"
+  talay.io/gateway-realms: "vitafinder,financefollower,conquest,notify,tela,bscoach"
   # Sunucu ağı 25/465/587 çıkışını kapatıyor; SMTP2GO 2525 + STARTTLS (Vault apps/todogi/keycloak SMTP_*).
   # Vault'taki SMTP değişince bu değer artırılır (env yalnız açılışta okunur).
   talay.io/smtp-config: "2026-11-23-2525"
@@ -35,6 +35,9 @@ config:
   # (/auth/conquest/platform; talay-identity platform_identity + talay-keycloak-providers).
   GATEWAY_REALMS_CONQUEST_OFFLINEACCESS: "true"
   GATEWAY_REALMS_CONQUEST_PLATFORMLOGIN: "true"
+  # BS Coach: mobil oturum offline token (talay-identity bscoach offline_access). Web origin ve e-posta (FROM/RESETURL/
+  # VERIFYURL) alan adı belirlenince eklenecek.
+  GATEWAY_REALMS_BSCOACH_OFFLINEACCESS: "true"
   # Varsayılan realm (todogi): mobil uzun oturum için offline token (İP-04).
   KEYCLOAK_OFFLINE_ACCESS: "true"
   # Giriş yöntemleri (GET/DELETE /auth/todogi/identities, /social mode=link) yalnız varsayılan realm (todogi) için.
