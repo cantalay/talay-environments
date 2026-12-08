@@ -1,0 +1,48 @@
+# BS Coach web (cantalay/bs-coach-app, Expo web export): SPA; API https://api.bscoach.cantalay.com, giriş auth-gateway
+# /auth/bscoach (Keycloak sayfası yok). Güvenlik başlıkları, CSP ve SPA dönüşü nginx/default.conf'ta.
+# BUILD_ID api values'taki WEB_BUILD_ID ile aynı tutulur (farklıysa "yeni sürüm hazır" şeridi).
+fullnameOverride: bscoach-web
+environment: prod
+partOf: bscoach
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cantalay/bscoach-web
+  tag: "sha-8cca657"
+  digest: "sha256:d65f5f359fa0c42a735c5c4ae18db07a558c3611a94593fed0f90ff89b6f54f1"
+  pullPolicy: IfNotPresent
+
+registrySecret:
+  enabled: true
+  remoteKey: platform/registry/ghcr
+  targetName: ghcr-pull
+
+containerPort: 8080
+
+runtimeConfig:
+  API_URL: https://api.bscoach.cantalay.com
+  AUTH_URL: https://auth.cantalay.com
+  AUTH_REALM: bscoach
+  WEB_URL: https://bscoach.cantalay.com
+  BUILD_ID: "sha-8cca657"
+
+nginx:
+  existingConfigMap: bscoach-web-nginx
+  configRevision: "1"
+
+networkPolicy:
+  enabled: true
+  denyEgress: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
