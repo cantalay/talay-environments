@@ -1,0 +1,94 @@
+# BS Coach api alarmları (talay-observability şablonu + ToDoGi deseni: OTel http_server_request_duration_seconds).
+# Alıcı: Alertmanager → Telegram (kv/platform/alertmanager; severity=info sessiz).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bscoach-api-alerts
+  labels:
+    app.kubernetes.io/name: bscoach-api
+    app.kubernetes.io/part-of: bscoach
+    talay.io/environment: prod
+spec:
+  groups:
+    - name: bscoach-api
+      rules:
+        - alert: TalayAppDown
+          expr: sum(up{namespace="bscoach-api"}) == 0
+          for: 5m
+          labels: { severity: critical, project: bscoach }
+          annotations:
+            summary: "bscoach-api scrape hedefi 5 dakikadır ayakta değil"
+        - alert: TalayAppCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total{namespace="bscoach-api"}[15m]) > 3
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "bscoach-api içinde pod 15 dakikada 3'ten fazla yeniden başladı"
+        - alert: BscoachApi5xxHigh
+          expr: |
+            (
+              sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name="bscoach-api",http_response_status_code=~"5.."}[5m]))
+                / clamp_min(sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name="bscoach-api"}[5m])), 1e-9)
+            ) > 0.05
+            and on () sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name="bscoach-api"}[5m])) > 0.05
+          for: 10m
+          labels: { severity: critical, project: bscoach }
+          annotations:
+            summary: "bscoach-api 5xx oranı {{ $value | humanizePercentage }} (> %5, 10 dk)"
+        - alert: BscoachApiSlow
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name="bscoach-api"}[5m]))) > 1
+            and on () sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name="bscoach-api"}[5m])) > 0.05
+          for: 10m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "bscoach-api p95 gecikme {{ $value | humanizeDuration }} (> 1 sn, 10 dk)"
+        - alert: BscoachRedisDown
+          expr: min by (namespace) (bscoach_redis_up{namespace="bscoach-api"}) == 0
+          for: 5m
+          labels: { severity: critical, project: bscoach }
+          annotations:
+            summary: "{{ $labels.namespace }}: Redis bağlantısı 5 dakikadır yok"
+        - alert: BscoachDbPoolSaturated
+          expr: max by (namespace) (bscoach_db_pool_connections{namespace="bscoach-api",state="waiting"}) > 0
+          for: 10m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "{{ $labels.namespace }}: PostgreSQL havuzunda 10 dakikadır bağlantı bekleyen sorgu var"
+        - alert: BscoachMemoryNearLimit
+          expr: |
+            max by (namespace, pod, container) (container_memory_working_set_bytes{namespace="bscoach-api",container!="",container!="POD"})
+              / on (namespace, pod, container)
+            max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace="bscoach-api",resource="memory"})
+              > 0.9
+          for: 15m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "{{ $labels.pod }}: bellek limitin {{ $value | humanizePercentage }}'i (> %90, 15 dk)"
+
+    - name: bscoach-ota
+      rules:
+        - alert: BscoachOtaSigningNotReady
+          expr: max(bscoach_ota_signing_ready{namespace="bscoach-api"}) == 0
+          for: 5m
+          labels: { severity: critical, project: bscoach }
+          annotations:
+            summary: "bscoach OTA açık ama imza anahtarı hazır değil (manifest imzalanamıyor)"
+        - alert: BscoachOtaAdminAuthFailures
+          expr: sum(increase(bscoach_ota_admin_auth_failures_total{namespace="bscoach-api"}[15m])) > 10
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "bscoach OTA yayın ucunda 15 dk'da {{ $value | humanize }} reddedilen belirteç"
+        - alert: BscoachOtaStorageLarge
+          expr: max(bscoach_ota_storage_bytes{namespace="bscoach-api"}) > 300e6
+          for: 1h
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "bscoach OTA varlıkları {{ $value | humanize1024 }}B (> 300 MB)"
+
+    - name: bscoach-auth
+      rules:
+        - alert: BscoachAuthMailFailing
+          expr: sum(increase(auth_gateway_mail_sent_total{realm="bscoach",result="error"}[15m])) > 3
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            summary: "bscoach: gateway e-postaları 15 dk'da {{ $value | humanize }} kez gönderilemedi"

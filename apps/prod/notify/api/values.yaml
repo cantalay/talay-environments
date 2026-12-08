@@ -98,6 +98,13 @@ networkPolicy:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: todogi-worker
+        # BS Coach: api cihaz kaydı/davet, worker bildirim gönderimi (NOTIFY_API_KEY Vault'a yazılınca etkin).
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bscoach-api
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: bscoach-worker
       ports:
         - protocol: TCP
           port: 8081
