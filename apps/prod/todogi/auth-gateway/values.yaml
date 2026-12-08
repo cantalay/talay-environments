@@ -35,8 +35,8 @@ config:
   # (/auth/conquest/platform; talay-identity platform_identity + talay-keycloak-providers).
   GATEWAY_REALMS_CONQUEST_OFFLINEACCESS: "true"
   GATEWAY_REALMS_CONQUEST_PLATFORMLOGIN: "true"
-  # BS Coach: mobil oturum offline token (talay-identity bscoach offline_access). Web origin ve e-posta (FROM/RESETURL/
-  # VERIFYURL) alan adı belirlenince eklenecek.
+  # BS Coach: mobil oturum offline token (talay-identity bscoach offline_access). Web origin CORS listesinde; e-posta (FROM/RESETURL/
+  # VERIFYURL) sıfırlama/doğrulama ekranları ve gönderici alan adı hazır olunca eklenecek.
   GATEWAY_REALMS_BSCOACH_OFFLINEACCESS: "true"
   # Varsayılan realm (todogi): mobil uzun oturum için offline token (İP-04).
   KEYCLOAK_OFFLINE_ACCESS: "true"
@@ -56,7 +56,7 @@ config:
   GATEWAY_MAIL_REALMS_TODOGI_VERIFYURL: "https://todogi.net/verify-email"
   # Google / Apple ile açılan yeni hesaba da hoş geldin e-postası (auth-gateway #8).
   GATEWAY_MAIL_REALMS_TODOGI_SOCIALWELCOME: "true"
-  CORS_ALLOWED_ORIGINS: "https://todogi.net,https://vita-pick.com,https://admin.vita-pick.com,https://finance.cantalay.com,https://admin.colonycon.art,https://notify.cantalay.com,https://telatv.net,https://admin.telatv.net,https://tela.cantalay.com,https://admin.tela.cantalay.com"
+  CORS_ALLOWED_ORIGINS: "https://todogi.net,https://vita-pick.com,https://admin.vita-pick.com,https://finance.cantalay.com,https://admin.colonycon.art,https://notify.cantalay.com,https://telatv.net,https://admin.telatv.net,https://tela.cantalay.com,https://admin.tela.cantalay.com,https://bscoach.cantalay.com"
 
 externalSecret:
   enabled: true
