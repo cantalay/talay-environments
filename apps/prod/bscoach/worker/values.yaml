@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-36f3696"
-  digest: "sha256:93ad28c3d4c6958bcf30ff32fda42bf494a07f82af197ef371598d45b8fae278"
+  tag: "sha-d31a7d4"
+  digest: "sha256:df51c07fccc9fffbfba96fb191448a0c291d6d93022739afbdc5e6106970c990"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -32,11 +32,12 @@ config:
   AUTH_ISSUER: https://auth.cantalay.com/realms/bscoach
   KEYCLOAK_ADMIN_CLIENT_ID: bscoach-backend
   NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
+  NOTIFY_CHANNELS: ""  # İP-06: push/email sağlayıcıları (APNs/FCM/SMTP gönderici) ürün sahibinde; kurulunca "push,email"
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
 podAnnotations:
-  talay.io/secrets-rev: "2026-12-08-initial"
+  talay.io/secrets-rev: "2026-12-09-notify-api-key"
 
 externalSecret:
   enabled: true
