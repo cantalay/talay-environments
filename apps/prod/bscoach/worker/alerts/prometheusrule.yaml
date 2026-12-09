@@ -16,11 +16,13 @@ spec:
           for: 5m
           labels: { severity: critical, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#talayappdown"
             summary: "bscoach-worker scrape hedefi 5 dakikadır ayakta değil"
         - alert: TalayAppCrashLooping
           expr: increase(kube_pod_container_status_restarts_total{namespace="bscoach-worker"}[15m]) > 3
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#talayappcrashlooping"
             summary: "bscoach-worker içinde pod 15 dakikada 3'ten fazla yeniden başladı"
         # Zamanlayıcı düzenli kalp atışı yazar; pod ayakta ama zamanlayıcı durmuşsa (migration bekleniyor, döngü kilitli).
         - alert: BscoachWorkerStalled
@@ -30,18 +32,21 @@ spec:
           for: 5m
           labels: { severity: critical, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachworkerstalled"
             summary: "bscoach-worker zamanlayıcısı 5 dakikadır kalp atışı yazmıyor"
         - alert: BscoachOutboxLagging
           expr: max(bscoach_outbox_oldest_age_seconds{namespace="bscoach-worker"}) >= 60
           for: 10m
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachoutboxlagging"
             summary: "bscoach outbox: yayımlanmamış en eski olay {{ $value | humanizeDuration }}"
         - alert: BscoachRedisDown
           expr: min by (namespace) (bscoach_redis_up{namespace="bscoach-worker"}) == 0
           for: 5m
           labels: { severity: critical, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachredisdown"
             summary: "{{ $labels.namespace }}: Redis bağlantısı 5 dakikadır yok"
         - alert: BscoachMemoryNearLimit
           expr: |
@@ -52,4 +57,36 @@ spec:
           for: 15m
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachmemorynearlimit"
             summary: "{{ $labels.pod }}: bellek limitin {{ $value | humanizePercentage }}'i (> %90, 15 dk)"
+        # İP-13: iş hatası ve gecikmiş iş (pano "Son başarıdan beri" ile aynı eşikler).
+        - alert: BscoachJobFailing
+          expr: sum by (exported_job) (increase(bscoach_job_runs_total{namespace="bscoach-worker",result="error"}[30m])) > 2
+          for: 10m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachjobfailing"
+            summary: "bscoach-worker işi {{ $labels.exported_job }} 30 dakikada {{ $value }} kez hata verdi"
+        - alert: BscoachJobNotSucceeding
+          expr: |
+            (time() - max by (exported_job) (bscoach_job_last_success_timestamp_seconds{namespace="bscoach-worker",exported_job=~"cleanup|health_purge|notification_retention|retention_purge|age_band_refresh|ota_gc|competition_deadline|notification_visa_reminder"})) > 93600
+            or
+            (time() - max by (exported_job) (bscoach_job_last_success_timestamp_seconds{namespace="bscoach-worker",exported_job="notification_pipeline"})) > 300
+            or
+            (time() - max by (exported_job) (bscoach_job_last_success_timestamp_seconds{namespace="bscoach-worker",exported_job="identity_cleanup"})) > 2700
+          for: 10m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachjobnotsucceeding"
+            summary: "bscoach-worker işi {{ $labels.exported_job }} {{ $value | humanizeDuration }} önce son kez başarılı oldu"
+        - alert: BscoachNotifyFailing
+          expr: |
+            sum(increase(bscoach_notify_sent_total{namespace=~"bscoach-(api|worker)",result="error"}[15m])) > 5
+              and
+            sum(increase(bscoach_notify_sent_total{namespace=~"bscoach-(api|worker)",result="error"}[15m]))
+              / clamp_min(sum(increase(bscoach_notify_sent_total{namespace=~"bscoach-(api|worker)"}[15m])), 1) > 0.2
+          for: 10m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachnotifyfailing"
+            summary: "bscoach bildirim teslimi: 15 dakikada denemelerin {{ $value | humanizePercentage }}'i hata (notify)"

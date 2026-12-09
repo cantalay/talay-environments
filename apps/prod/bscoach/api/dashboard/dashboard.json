@@ -378,13 +378,325 @@
       ]
     },
     {
+      "id": 66,
+      "type": "row",
+      "title": "Modüller — yoklama, tuş kaydı, takvim, bildirim, çevrimdışı kuyruk (İP-13)",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 67,
+      "type": "timeseries",
+      "title": "Çevrimdışı kuyruk (/v1/ops) — tür × sonuç",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (type, status) (rate(bscoach_sync_ops_total{namespace=\"bscoach-api\"}[5m]))",
+          "legendFormat": "{{type}} · {{status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "description": "attendance.* = yoklama, bout.* / pool.result = tuş kaydı ve havuz, lesson.* = ders akışı. replayed = aynı opId tekrar (çevrimdışı yeniden gönderim)."
+    },
+    {
+      "id": 68,
+      "type": "timeseries",
+      "title": "Kuyruk reddi — hata kodu (alarm BscoachSyncOpsRejecting)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 14,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (code) (increase(bscoach_sync_ops_total{namespace=\"bscoach-api\",status=\"rejected\"}[15m]))",
+          "legendFormat": "{{code}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 69,
+      "type": "timeseries",
+      "title": "Çakışma / birleştirme (yoklama ve havuz hücresi)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 14,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (type) (increase(bscoach_sync_ops_total{namespace=\"bscoach-api\",status=~\"conflict|merged\"}[15m]))",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 70,
+      "type": "timeseries",
+      "title": "Modül uçları p95 — yoklama · Bugün · takvim · bildirim kutusu",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bscoach_http_request_duration_seconds_bucket{namespace=\"bscoach-api\",route=~\"/v1/workspaces/:workspaceId/lessons/:lessonId/attendance.*|/v1/ops\"}[5m])))",
+          "legendFormat": "yoklama + kuyruk"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bscoach_http_request_duration_seconds_bucket{namespace=\"bscoach-api\",route=~\"/v1/workspaces/:workspaceId/(today|overview).*\"}[5m])))",
+          "legendFormat": "Bugün / Y01"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bscoach_http_request_duration_seconds_bucket{namespace=\"bscoach-api\",route=~\"/v1/workspaces/:workspaceId/(lessons|calendar).*\"}[5m])))",
+          "legendFormat": "takvim / ders"
+        },
+        {
+          "refId": "D",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bscoach_http_request_duration_seconds_bucket{namespace=\"bscoach-api\",route=~\"/v1/me/(notifications|inbox).*\"}[5m])))",
+          "legendFormat": "bildirim kutusu"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 71,
+      "type": "timeseries",
+      "title": "Bildirim teslimi — sonuç (notify) ve hız",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (increase(bscoach_notify_sent_total{namespace=~\"bscoach-(api|worker)\"}[15m]))",
+          "legendFormat": "{{result}}"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bscoach_notify_upstream_duration_seconds_bucket{namespace=~\"bscoach-(api|worker)\"}[15m])))",
+          "legendFormat": "notify p95 (sn)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 72,
+      "type": "timeseries",
+      "title": "Saklama imhası — tür (24 sa, K-138)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 22,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (kind) (increase(bscoach_retention_purged_total{namespace=\"bscoach-worker\"}[24h]))",
+          "legendFormat": "{{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "description": "retention_purge her gün 03:40 (İstanbul). Alan başına audit_log retention.purge satırı yazılır."
+    },
+    {
+      "id": 73,
+      "type": "timeseries",
+      "title": "OTA manifest — güncelleme / güncel / hata",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (increase(bscoach_ota_manifest_requests_total{namespace=\"bscoach-api\"}[1h]))",
+          "legendFormat": "{{result}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 74,
+      "type": "timeseries",
+      "title": "Hesap silme ve kimlik temizliği",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 30,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (result) (increase(bscoach_account_deletions_total{namespace=\"bscoach-api\"}[24h]))",
+          "legendFormat": "silme {{result}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (exported_job, result) (increase(bscoach_job_runs_total{namespace=\"bscoach-worker\",exported_job=~\"identity_cleanup|retention_purge|health_purge\"}[24h]))",
+          "legendFormat": "{{exported_job}} {{result}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
       "id": 11,
       "type": "row",
       "title": "HTTP (api, rota filtresi: $route)",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 40,
         "w": 24,
         "h": 1
       },
@@ -396,7 +708,7 @@
       "title": "İstek/sn — rota",
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 41,
         "w": 12,
         "h": 8
       },
@@ -456,7 +768,7 @@
       "title": "Gecikme p50 / p95 / p99 (hedef p95 < 300 ms)",
       "gridPos": {
         "x": 12,
-        "y": 14,
+        "y": 41,
         "w": 12,
         "h": 8
       },
@@ -542,7 +854,7 @@
       "title": "Hatalar — kod (4xx/5xx)",
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 49,
         "w": 8,
         "h": 8
       },
@@ -602,7 +914,7 @@
       "title": "Durum sınıfı",
       "gridPos": {
         "x": 8,
-        "y": 22,
+        "y": 49,
         "w": 8,
         "h": 8
       },
@@ -661,7 +973,7 @@
       "title": "Kimlik hataları ve hız sınırı",
       "gridPos": {
         "x": 16,
-        "y": 22,
+        "y": 49,
         "w": 8,
         "h": 8
       },
@@ -726,7 +1038,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 65,
         "w": 24,
         "h": 1
       },
@@ -738,7 +1050,7 @@
       "title": "Outbox en eski yaş (alarm ≥ 60 sn)",
       "gridPos": {
         "x": 0,
-        "y": 47,
+        "y": 74,
         "w": 8,
         "h": 8
       },
@@ -813,7 +1125,7 @@
       "title": "Yayın ve yazma — varlık",
       "gridPos": {
         "x": 8,
-        "y": 47,
+        "y": 74,
         "w": 8,
         "h": 8
       },
@@ -878,7 +1190,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 82,
         "w": 24,
         "h": 1
       },
@@ -890,7 +1202,7 @@
       "title": "İş çalışmaları — iş × sonuç (1 sa)",
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 83,
         "w": 12,
         "h": 8
       },
@@ -947,7 +1259,7 @@
       "title": "İş süresi p95 — iş",
       "gridPos": {
         "x": 12,
-        "y": 56,
+        "y": 83,
         "w": 12,
         "h": 8
       },
@@ -1006,7 +1318,7 @@
       "title": "Son başarıdan beri — iş (eşik: 3 × aralık, BscoachJobNotSucceeding)",
       "gridPos": {
         "x": 0,
-        "y": 64,
+        "y": 91,
         "w": 12,
         "h": 8
       },
@@ -1069,7 +1381,7 @@
       "title": "Kalp atışı (alarm > 5 dk)",
       "gridPos": {
         "x": 12,
-        "y": 64,
+        "y": 91,
         "w": 4,
         "h": 8
       },
@@ -1132,7 +1444,7 @@
       "title": "Bildirim gönderimi — kategori × sonuç",
       "gridPos": {
         "x": 0,
-        "y": 80,
+        "y": 107,
         "w": 12,
         "h": 8
       },
@@ -1193,7 +1505,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 88,
+        "y": 115,
         "w": 24,
         "h": 1
       },
@@ -1205,7 +1517,7 @@
       "title": "CPU (çekirdek) — kesikli: istek",
       "gridPos": {
         "x": 0,
-        "y": 89,
+        "y": 116,
         "w": 12,
         "h": 8
       },
@@ -1269,7 +1581,7 @@
       "title": "Bellek (working set) — kesikli: istek / limit",
       "gridPos": {
         "x": 12,
-        "y": 89,
+        "y": 116,
         "w": 12,
         "h": 8
       },
@@ -1338,7 +1650,7 @@
       "title": "CPU kısıtlama (throttled periyot/sn, hedef 0)",
       "gridPos": {
         "x": 0,
-        "y": 97,
+        "y": 124,
         "w": 8,
         "h": 8
       },
@@ -1396,7 +1708,7 @@
       "title": "Yeniden başlatma (1 sa)",
       "gridPos": {
         "x": 8,
-        "y": 97,
+        "y": 124,
         "w": 8,
         "h": 8
       },
@@ -1454,7 +1766,7 @@
       "title": "DB havuzu — durum",
       "gridPos": {
         "x": 16,
-        "y": 97,
+        "y": 124,
         "w": 8,
         "h": 8
       },
@@ -1513,7 +1825,7 @@
       "title": "Redis (api)",
       "gridPos": {
         "x": 0,
-        "y": 105,
+        "y": 132,
         "w": 6,
         "h": 4
       },
@@ -1571,7 +1883,7 @@
       "title": "Redis (worker)",
       "gridPos": {
         "x": 6,
-        "y": 105,
+        "y": 132,
         "w": 6,
         "h": 4
       },
@@ -1629,7 +1941,7 @@
       "title": "Scrape hedefleri ayakta",
       "gridPos": {
         "x": 12,
-        "y": 105,
+        "y": 132,
         "w": 6,
         "h": 4
       },
@@ -1688,7 +2000,7 @@
       "title": "Uygulanmış migration",
       "gridPos": {
         "x": 18,
-        "y": 105,
+        "y": 132,
         "w": 6,
         "h": 4
       },
@@ -1731,7 +2043,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 109,
+        "y": 136,
         "w": 24,
         "h": 1
       },
@@ -1743,7 +2055,7 @@
       "title": "Gateway eylemleri — eylem × sonuç",
       "gridPos": {
         "x": 0,
-        "y": 110,
+        "y": 137,
         "w": 8,
         "h": 8
       },
@@ -1802,7 +2114,7 @@
       "title": "Giriş yöntemi istekleri — eylem × sonuç",
       "gridPos": {
         "x": 8,
-        "y": 110,
+        "y": 137,
         "w": 8,
         "h": 8
       },
@@ -1861,7 +2173,7 @@
       "title": "E-posta gönderimi — şablon × sonuç (alarm: 15 dk'da > 3 hata)",
       "gridPos": {
         "x": 16,
-        "y": 110,
+        "y": 137,
         "w": 8,
         "h": 8
       },
@@ -1919,7 +2231,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 118,
+        "y": 145,
         "w": 24,
         "h": 1
       },
@@ -1931,7 +2243,7 @@
       "title": "Etkin güncelleme — kanal × platform × runtime",
       "gridPos": {
         "x": 0,
-        "y": 119,
+        "y": 146,
         "w": 12,
         "h": 8
       },
@@ -1975,7 +2287,7 @@
       "title": "Manifest yanıtları — sonuç",
       "gridPos": {
         "x": 12,
-        "y": 119,
+        "y": 146,
         "w": 12,
         "h": 8
       },
@@ -2035,7 +2347,7 @@
       "title": "Varlık bant genişliği",
       "gridPos": {
         "x": 0,
-        "y": 127,
+        "y": 154,
         "w": 8,
         "h": 8
       },
@@ -2094,7 +2406,7 @@
       "title": "Varlık önbellek ıskalama",
       "gridPos": {
         "x": 8,
-        "y": 127,
+        "y": 154,
         "w": 8,
         "h": 8
       },
@@ -2153,7 +2465,7 @@
       "title": "İmza hazır",
       "gridPos": {
         "x": 16,
-        "y": 127,
+        "y": 154,
         "w": 4,
         "h": 8
       },
@@ -2211,7 +2523,7 @@
       "title": "OTA depolama (alarm > 300 MB)",
       "gridPos": {
         "x": 20,
-        "y": 127,
+        "y": 154,
         "w": 4,
         "h": 8
       },
@@ -2273,7 +2585,7 @@
       "title": "İstemci sürümü dağılımı (api istek logları, 1 sa)",
       "gridPos": {
         "x": 0,
-        "y": 135,
+        "y": 162,
         "w": 24,
         "h": 7
       },
@@ -2324,7 +2636,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 142,
+        "y": 169,
         "w": 24,
         "h": 1
       },
@@ -2336,7 +2648,7 @@
       "title": "Hata/fatal log satırı (5 dk) — namespace",
       "gridPos": {
         "x": 0,
-        "y": 143,
+        "y": 170,
         "w": 12,
         "h": 8
       },
@@ -2393,7 +2705,7 @@
       "title": "JSON ayrıştırılamayan satır (5 dk, api/worker hedef 0)",
       "gridPos": {
         "x": 12,
-        "y": 143,
+        "y": 170,
         "w": 12,
         "h": 8
       },
@@ -2450,7 +2762,7 @@
       "title": "Son hata satırları (trace_sampled=true olanlar Tempo izine açılır)",
       "gridPos": {
         "x": 0,
-        "y": 151,
+        "y": 178,
         "w": 24,
         "h": 9
       },
@@ -2479,7 +2791,7 @@
       "title": "Son hatalı izler (bscoach-api)",
       "gridPos": {
         "x": 0,
-        "y": 160,
+        "y": 187,
         "w": 12,
         "h": 8
       },
@@ -2502,7 +2814,7 @@
       "title": "Son izler (bscoach-worker işleri)",
       "gridPos": {
         "x": 12,
-        "y": 160,
+        "y": 187,
         "w": 12,
         "h": 8
       },

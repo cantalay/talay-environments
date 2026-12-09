@@ -12,16 +12,31 @@ spec:
   groups:
     - name: bscoach-api
       rules:
+        # İP-13: çevrimdışı kuyrukta (yoklama, tuş kaydı) olağan dışı ret — iş kuralı redleri (bitmiş maç, kapanmış RSVP,
+        # sürüm çakışması) hariç. İstemci kuyruğu reddi kullanıcıya "senkron hatası" gösterir; veri kaybı riski.
+        - alert: BscoachSyncOpsRejecting
+          expr: |
+            sum(increase(bscoach_sync_ops_total{namespace="bscoach-api",status="rejected",code!~"BOUT_FINISHED|RSVP_CLOSED|.*CONFLICT.*|.*VERSION.*"}[30m])) > 20
+              and
+            sum(increase(bscoach_sync_ops_total{namespace="bscoach-api",status="rejected",code!~"BOUT_FINISHED|RSVP_CLOSED|.*CONFLICT.*|.*VERSION.*"}[30m]))
+              / clamp_min(sum(increase(bscoach_sync_ops_total{namespace="bscoach-api"}[30m])), 1) > 0.25
+          for: 10m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachsyncopsrejecting"
+            summary: "bscoach /v1/ops: 30 dakikada işlemlerin {{ $value | humanizePercentage }}'i beklenmedik hatayla reddedildi"
         - alert: TalayAppDown
           expr: sum(up{namespace="bscoach-api"}) == 0
           for: 5m
           labels: { severity: critical, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#talayappdown"
             summary: "bscoach-api scrape hedefi 5 dakikadır ayakta değil"
         - alert: TalayAppCrashLooping
           expr: increase(kube_pod_container_status_restarts_total{namespace="bscoach-api"}[15m]) > 3
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#talayappcrashlooping"
             summary: "bscoach-api içinde pod 15 dakikada 3'ten fazla yeniden başladı"
         - alert: BscoachApi5xxHigh
           expr: |
@@ -33,6 +48,7 @@ spec:
           for: 10m
           labels: { severity: critical, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachapi5xxhigh"
             summary: "bscoach-api 5xx oranı {{ $value | humanizePercentage }} (> %5, 10 dk)"
         - alert: BscoachApiSlow
           expr: |
@@ -41,18 +57,21 @@ spec:
           for: 10m
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachapislow"
             summary: "bscoach-api p95 gecikme {{ $value | humanizeDuration }} (> 1 sn, 10 dk)"
         - alert: BscoachRedisDown
           expr: min by (namespace) (bscoach_redis_up{namespace="bscoach-api"}) == 0
           for: 5m
           labels: { severity: critical, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachredisdown"
             summary: "{{ $labels.namespace }}: Redis bağlantısı 5 dakikadır yok"
         - alert: BscoachDbPoolSaturated
           expr: max by (namespace) (bscoach_db_pool_connections{namespace="bscoach-api",state="waiting"}) > 0
           for: 10m
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachdbpoolsaturated"
             summary: "{{ $labels.namespace }}: PostgreSQL havuzunda 10 dakikadır bağlantı bekleyen sorgu var"
         - alert: BscoachMemoryNearLimit
           expr: |
@@ -63,6 +82,7 @@ spec:
           for: 15m
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachmemorynearlimit"
             summary: "{{ $labels.pod }}: bellek limitin {{ $value | humanizePercentage }}'i (> %90, 15 dk)"
 
     - name: bscoach-ota
@@ -72,17 +92,20 @@ spec:
           for: 5m
           labels: { severity: critical, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachotasigningnotready"
             summary: "bscoach OTA açık ama imza anahtarı hazır değil (manifest imzalanamıyor)"
         - alert: BscoachOtaAdminAuthFailures
           expr: sum(increase(bscoach_ota_admin_auth_failures_total{namespace="bscoach-api"}[15m])) > 10
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachotaadminauthfailures"
             summary: "bscoach OTA yayın ucunda 15 dk'da {{ $value | humanize }} reddedilen belirteç"
         - alert: BscoachOtaStorageLarge
           expr: max(bscoach_ota_storage_bytes{namespace="bscoach-api"}) > 300e6
           for: 1h
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachotastoragelarge"
             summary: "bscoach OTA varlıkları {{ $value | humanize1024 }}B (> 300 MB)"
 
     - name: bscoach-auth
@@ -91,4 +114,5 @@ spec:
           expr: sum(increase(auth_gateway_mail_sent_total{realm="bscoach",result="error"}[15m])) > 3
           labels: { severity: warning, project: bscoach }
           annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachauthmailfailing"
             summary: "bscoach: gateway e-postaları 15 dk'da {{ $value | humanize }} kez gönderilemedi"
