@@ -1,7 +1,7 @@
 # BS Coach API (cantalay/bs-coach-be, talay.yaml): REST /v1/*, OTA /updates/*, /v1/app/config. NestJS + Fastify, Node 24.
 # Tek imaj (bscoach-server), süreç türü APP_PROCESS_TYPE ile (chart'ta command yok; imaj CMD dist/main.js).
 # Migration'ları açılışta advisory lock ile kendisi koşar (RUN_MIGRATIONS); worker bekler. Giriş auth-gateway üzerinden
-# (realm bscoach, istemci bscoach-gateway). NOTIFY_API_KEY Vault'ta henüz yok → bildirim kapalı açılır (uyarı logu).
+# (realm bscoach, istemci bscoach-gateway). NOTIFY_API_KEY Vault'ta (notify uygulaması bscoach, İP-06).
 fullnameOverride: bscoach-api
 environment: prod
 partOf: bscoach
@@ -9,8 +9,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-36f3696"
-  digest: "sha256:93ad28c3d4c6958bcf30ff32fda42bf494a07f82af197ef371598d45b8fae278"
+  tag: "sha-d31a7d4"
+  digest: "sha256:df51c07fccc9fffbfba96fb191448a0c291d6d93022739afbdc5e6106970c990"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -41,6 +41,7 @@ config:
   PUBLIC_API_URL: https://api.bscoach.cantalay.com
   PUBLIC_WEB_URL: https://bscoach.cantalay.com
   NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
+  NOTIFY_CHANNELS: ""  # İP-06: push/email sağlayıcıları (APNs/FCM/SMTP gönderici) ürün sahibinde; kurulunca "push,email"
   # OTA (/updates): sertifika bs-coach-app/apps/app/certs/updates-certificate.pem; özel anahtar Vault OTA_SIGNING_KEY,
   # yayın belirteçleri UPDATES_PUBLISH_TOKENS (apps/bscoach/api).
   UPDATES_ENABLED: "true"
@@ -60,7 +61,7 @@ config:
 
 # Vault'a yeni sır eklenince (ör. NOTIFY_API_KEY) pod env'i yenilensin diye artırılır.
 podAnnotations:
-  talay.io/secrets-rev: "2026-12-09-health-data-key"
+  talay.io/secrets-rev: "2026-12-09-notify-api-key"
 
 externalSecret:
   enabled: true
