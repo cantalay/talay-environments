@@ -61,7 +61,7 @@ config:
 
 # Vault'a yeni sır eklenince (ör. NOTIFY_API_KEY) pod env'i yenilensin diye artırılır.
 podAnnotations:
-  talay.io/secrets-rev: "2026-12-09-notify-api-key"
+  talay.io/secrets-rev: "2026-12-09-notify-api-key-2"
 
 externalSecret:
   enabled: true
