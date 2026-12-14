@@ -55,7 +55,7 @@ config:
   APP_LATEST_VERSION_IOS: "1.0.0"
   APP_LATEST_VERSION_ANDROID: "1.0.0"
   # Web istemcisinin BUILD_ID'siyle aynı tutulur (web values runtimeConfig.BUILD_ID): farklıysa "yeni sürüm hazır" şeridi.
-  WEB_BUILD_ID: "sha-b6c4c5c"
+  WEB_BUILD_ID: "sha-dae4b5a"
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
