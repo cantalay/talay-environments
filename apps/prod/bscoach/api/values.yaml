@@ -9,8 +9,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-6c1c91d"
-  digest: "sha256:cd701b9db001c664513a6179cf4d347cd5f89c241cb3e4cc13bac130b29fa0f8"
+  tag: "sha-cec2dd1"
+  digest: "sha256:a217ebc4bddaafd63c1f9aa0ac92b88e9e06d74d73e0346f499a98d7117f000d"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -55,7 +55,7 @@ config:
   APP_LATEST_VERSION_IOS: "1.0.0"
   APP_LATEST_VERSION_ANDROID: "1.0.0"
   # Web istemcisinin BUILD_ID'siyle aynı tutulur (web values runtimeConfig.BUILD_ID): farklıysa "yeni sürüm hazır" şeridi.
-  WEB_BUILD_ID: "sha-dae4b5a"
+  WEB_BUILD_ID: "sha-7c09c34"
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
