@@ -8,7 +8,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-6a94971"
+  tag: "sha-acc9d84"
   digest: "sha256:28e7b5bcd80630154f9a7f1f9085f102cdda53c07e1eb7e3a86220479802d746"
   pullPolicy: IfNotPresent
 
