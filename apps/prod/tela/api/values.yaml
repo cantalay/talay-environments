@@ -53,6 +53,8 @@ config:
   # (tela_screen_shadow_total). Faz 4: TELA_SCREEN_RECORD_SERVE=<hesap kimlikleri>|all ile kayıttan sunum.
   TELA_SCREEN_RECORD_SHADOW: "true"
   TELA_SCREEN_SWEEP_DELAY: PT2M          # gölge taraması (docs/26 Faz 3): açılıştan 2 dk sonra, sonra 6 saatte bir
+  # docs/26 Faz 4 adım 1: ürün sahibinin hesabı kayıttan sunulur (geri dönüş: satırı sil)
+  TELA_SCREEN_RECORD_SERVE: a306339a-543a-4952-856f-8f86285cee90
 
 externalSecret:
   enabled: true
