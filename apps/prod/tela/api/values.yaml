@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-e7f722c"
-  digest: "sha256:5ffd9ec51c3ae4473d65b82af867c4b34a90265211431f46ddc9905b850fe6ac"
+  tag: "sha-844bf17"
+  digest: "sha256:b8d2f9aede6904fa22f4387624ca03857427f42f5846fe4a38d6c98f46f6df2b"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -22,7 +22,7 @@ runtime:
   java:
     agent:
       enabled: true
-    toolOptions: "-Xms64m -Xmx320m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000"
+    toolOptions: "-Xms64m -Xmx512m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000"
 
 containerPort: 8080
 
@@ -49,12 +49,8 @@ config:
   TELA_OTA_CHANNELS: production,preview
   TELA_OTA_EXPO_CERT_SHA256: 9ff382fde1aea07fa8b339097727c65192372e693b296468c7f92fc12231a162
   TELA_OTA_TV_PUBLIC_KEY: cQKXrX10Sy6UW3gv3qpIkekGbNgjqC1gUMXh7pnkBZA=
-  # docs/26 Faz 3: ekran yanıtları eski dizinden; kaynak kaydından (bellekten) hesaplanan yanıt arka planda karşılaştırılır
-  # (tela_screen_shadow_total). Faz 4: TELA_SCREEN_RECORD_SERVE=<hesap kimlikleri>|all ile kayıttan sunum.
-  TELA_SCREEN_RECORD_SHADOW: "true"
-  TELA_SCREEN_SWEEP_DELAY: PT2M          # gölge taraması (docs/26 Faz 3): açılıştan 2 dk sonra, sonra 6 saatte bir
-  # docs/26 Faz 4 adım 1: ürün sahibinin hesabı kayıttan sunulur (geri dönüş: satırı sil)
-  TELA_SCREEN_RECORD_SERVE: a306339a-543a-4952-856f-8f86285cee90
+  # docs/26: ekranlar kaynak kaydından (bellek önbelleği; 132 bin girişlik liste ~18 MB). Yığın 320 → 512 MB bunun için.
+  TELA_LIBRARY_CACHE_MB: "160"
 
 externalSecret:
   enabled: true
