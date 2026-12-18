@@ -1,3 +1,5 @@
+# İP-32: api.bscoach.net asıl ad; api.bscoach.cantalay.com aynı servise yönlendirmesiz hizmet verir (eski native
+# derlemeler, OTA /updates, takvim abonelikleri).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -12,7 +14,20 @@ spec:
     - secretName: bscoach-api-tls
       hosts:
         - api.bscoach.cantalay.com
+    - secretName: bscoach-api-net-tls
+      hosts:
+        - api.bscoach.net
   rules:
+    - host: api.bscoach.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bscoach-api
+                port:
+                  number: 80
     - host: api.bscoach.cantalay.com
       http:
         paths:

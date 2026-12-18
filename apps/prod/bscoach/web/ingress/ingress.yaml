@@ -1,3 +1,5 @@
+# İP-32: bscoach.net asıl ad. www.bscoach.net ve eski bscoach.cantalay.com aynı servise gelir; nginx 301 ile
+# https://bscoach.net'e yönlendirir (yol + sorgu korunur; eski adda /.well-known/ yönlenmez).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -12,7 +14,31 @@ spec:
     - secretName: bscoach-web-tls
       hosts:
         - bscoach.cantalay.com
+    - secretName: bscoach-web-net-tls
+      hosts:
+        - bscoach.net
+        - www.bscoach.net
   rules:
+    - host: bscoach.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bscoach-web
+                port:
+                  number: 80
+    - host: www.bscoach.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bscoach-web
+                port:
+                  number: 80
     - host: bscoach.cantalay.com
       http:
         paths:

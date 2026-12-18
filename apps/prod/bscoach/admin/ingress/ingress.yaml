@@ -11,9 +11,9 @@ spec:
   tls:
     - secretName: bscoach-admin-tls
       hosts:
-        - admin.bscoach.cantalay.com
+        - admin.bscoach.net
   rules:
-    - host: admin.bscoach.cantalay.com
+    - host: admin.bscoach.net
       http:
         paths:
           - path: /
