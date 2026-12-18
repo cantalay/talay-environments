@@ -9,8 +9,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-1f3b03a"
-  digest: "sha256:dd40d1ae3affd45becf8ff46a2bc79a2d7322ab7eb60a46acb60681b1e12c41e"
+  tag: "sha-cb850a4"
+  digest: "sha256:37587e24021402729efb78d0da6b3846ef59cfac3e796b539b62e4bdab3d63ed"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -42,7 +42,9 @@ config:
   PUBLIC_API_URL: https://api.bscoach.net
   PUBLIC_WEB_URL: https://bscoach.net
   NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
-  NOTIFY_CHANNELS: ""  # İP-06: push/email sağlayıcıları (APNs/FCM/SMTP gönderici) ürün sahibinde; kurulunca "push,email"
+  # İP-06 şablon bildirim kanalları (N01…DY…) KAPALI kalır. İP-33 davet e-postası bundan bağımsız: APP_FLAGS.inviteEmails
+  # + notify `bscoach` uygulamasının SMTP2GO sağlayıcısı (BS Coach <noreply@bscoach.net>), kategori `invite` (K-230).
+  NOTIFY_CHANNELS: ""
   # OTA (/updates): sertifika bs-coach-app/apps/app/certs/updates-certificate.pem; özel anahtar Vault OTA_SIGNING_KEY,
   # yayın belirteçleri UPDATES_PUBLISH_TOKENS (apps/bscoach/api).
   UPDATES_ENABLED: "true"
@@ -58,10 +60,11 @@ config:
   APP_LATEST_VERSION_IOS: "1.0.0"
   APP_LATEST_VERSION_ANDROID: "1.0.0"
   # Web istemcisinin BUILD_ID'siyle aynı tutulur (web values runtimeConfig.BUILD_ID): farklıysa "yeni sürüm hazır" şeridi.
-  WEB_BUILD_ID: "sha-605e151"
+  WEB_BUILD_ID: "sha-8a6b259"
   # Z05 bayraklarının ortam değeri (panel ezmesi bunu geçersiz kılar). accountEmails: A04 doğrulama + hoş geldin + A06
   # parola sıfırlama gateway e-postaları (2026-12-18, K-229). emailVerification (doğrulama kapısı) kapalı kalır.
-  APP_FLAGS: '{"accountEmails":true}'
+  # inviteEmails: e-postayla yapılan davette davet postası (İP-33, K-230).
+  APP_FLAGS: '{"accountEmails":true,"inviteEmails":true}'
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 

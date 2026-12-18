@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-1f3b03a"
-  digest: "sha256:dd40d1ae3affd45becf8ff46a2bc79a2d7322ab7eb60a46acb60681b1e12c41e"
+  tag: "sha-cb850a4"
+  digest: "sha256:37587e24021402729efb78d0da6b3846ef59cfac3e796b539b62e4bdab3d63ed"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -32,7 +32,9 @@ config:
   AUTH_ISSUER: https://auth.cantalay.com/realms/bscoach
   KEYCLOAK_ADMIN_CLIENT_ID: bscoach-backend
   NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
-  NOTIFY_CHANNELS: ""  # İP-06: push/email sağlayıcıları (APNs/FCM/SMTP gönderici) ürün sahibinde; kurulunca "push,email"
+  # İP-06 şablon bildirim kanalları (N01…DY…) KAPALI kalır. İP-33 davet e-postası bundan bağımsız: APP_FLAGS.inviteEmails
+  # + notify `bscoach` uygulamasının SMTP2GO sağlayıcısı (BS Coach <noreply@bscoach.net>), kategori `invite` (K-230).
+  NOTIFY_CHANNELS: ""
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
