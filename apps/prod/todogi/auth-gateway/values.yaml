@@ -35,8 +35,7 @@ config:
   # (/auth/conquest/platform; talay-identity platform_identity + talay-keycloak-providers).
   GATEWAY_REALMS_CONQUEST_OFFLINEACCESS: "true"
   GATEWAY_REALMS_CONQUEST_PLATFORMLOGIN: "true"
-  # BS Coach: mobil oturum offline token (talay-identity bscoach offline_access). Web origin CORS listesinde; e-posta (FROM/RESETURL/
-  # VERIFYURL) sıfırlama/doğrulama ekranları ve gönderici alan adı hazır olunca eklenecek.
+  # BS Coach: mobil oturum offline token (talay-identity bscoach offline_access). Web origin CORS listesinde.
   GATEWAY_REALMS_BSCOACH_OFFLINEACCESS: "true"
   # Varsayılan realm (todogi): mobil uzun oturum için offline token (İP-04).
   KEYCLOAK_OFFLINE_ACCESS: "true"
@@ -56,6 +55,17 @@ config:
   GATEWAY_MAIL_REALMS_TODOGI_VERIFYURL: "https://todogi.net/verify-email"
   # Google / Apple ile açılan yeni hesaba da hoş geldin e-postası (auth-gateway #8).
   GATEWAY_MAIL_REALMS_TODOGI_SOCIALWELCOME: "true"
+  # BS Coach hesap e-postaları (2026-12-18; gönderici bscoach.net SMTP2GO'da doğrulandı, SMTP_* ToDoGi ile ortak):
+  # kayıt doğrulaması + hoş geldin + parola sıfırlama. Bağlantılar kalıcı web adresine (İP-32, bscoach.net).
+  GATEWAY_MAIL_REALMS_BSCOACH_FROM: "noreply@bscoach.net"
+  GATEWAY_MAIL_REALMS_BSCOACH_FROMNAME: "BS Coach"
+  GATEWAY_MAIL_REALMS_BSCOACH_APPNAME: "BS Coach"
+  GATEWAY_MAIL_REALMS_BSCOACH_APPURL: "https://bscoach.net"
+  GATEWAY_MAIL_REALMS_BSCOACH_LOCALES: "tr,en"
+  GATEWAY_MAIL_REALMS_BSCOACH_DEFAULTLOCALE: "tr"
+  GATEWAY_MAIL_REALMS_BSCOACH_RESETURL: "https://bscoach.net/reset-password"
+  GATEWAY_MAIL_REALMS_BSCOACH_VERIFYURL: "https://bscoach.net/verify-email"
+  GATEWAY_MAIL_REALMS_BSCOACH_SOCIALWELCOME: "true"
   CORS_ALLOWED_ORIGINS: "https://todogi.net,https://vita-pick.com,https://admin.vita-pick.com,https://finance.cantalay.com,https://admin.colonycon.art,https://notify.cantalay.com,https://telatv.net,https://admin.telatv.net,https://tela.cantalay.com,https://admin.tela.cantalay.com,https://bscoach.cantalay.com,https://admin.bscoach.cantalay.com,https://bscoach.net,https://admin.bscoach.net"
 
 externalSecret:
