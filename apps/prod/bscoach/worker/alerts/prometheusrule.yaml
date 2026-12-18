@@ -90,3 +90,13 @@ spec:
           annotations:
             runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachnotifyfailing"
             summary: "bscoach bildirim teslimi: 15 dakikada denemelerin {{ $value | humanizePercentage }}'i hata (notify)"
+        # İP-33b (K-231): davet postası kötüye kullanım şüphesi — 24 saatte ≥3 kez sınıra takılan davet eden ya da alan
+        # (worker invitation_email_status her 30 sn ölçer; kişi/alan kimliği etikette YOK — denetim kaydı
+        # `invitation.email_limited`, platform paneli Denetim'den bakılır).
+        - alert: BscoachInviteEmailAbuse
+          expr: max by (kind) (bscoach_invite_email_abusers{namespace="bscoach-worker"}) > 0
+          for: 5m
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachinviteemailabuse"
+            summary: "bscoach davet e-postası: 24 saatte ≥3 kez sınıra takılan {{ $value }} {{ $labels.kind }} (davet eden/alan) — denetimde invitation.email_limited"
