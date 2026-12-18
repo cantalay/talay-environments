@@ -9,7 +9,7 @@ metadata:
 spec:
   secretName: bscoach-admin-tls
   dnsNames:
-    - admin.bscoach.cantalay.com
+    - admin.bscoach.net
   issuerRef:
     group: cert-manager.io
     kind: ClusterIssuer

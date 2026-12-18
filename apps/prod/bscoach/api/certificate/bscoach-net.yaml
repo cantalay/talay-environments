@@ -1,0 +1,21 @@
+# İP-32 kalıcı alan adı api.bscoach.net ayrı sertifikada. Eski api.bscoach.cantalay.com (certificate.yaml) AYNEN hizmet
+# vermeye devam eder: yayındaki native derlemeler ve OTA o adresi kullanır (yönlendirme yok).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bscoach-api-net-tls
+  labels:
+    app.kubernetes.io/name: bscoach-api
+    app.kubernetes.io/part-of: bscoach
+    talay.io/environment: prod
+spec:
+  secretName: bscoach-api-net-tls
+  dnsNames:
+    - api.bscoach.net
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt
+  usages:
+    - digital signature
+    - key encipherment

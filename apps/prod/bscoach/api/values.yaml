@@ -32,20 +32,23 @@ config:
   # İP-09 sağlık kartı ana anahtarı kimliği (anahtar Vault apps/bscoach/api HEALTH_DATA_KEY; döndürmede değişir).
   HEALTH_DATA_KEY_ID: k1
   RUN_MIGRATIONS: "true"
-  CORS_ORIGINS: https://bscoach.cantalay.com,https://admin.bscoach.cantalay.com
+  CORS_ORIGINS: https://bscoach.net,https://admin.bscoach.net,https://bscoach.cantalay.com,https://admin.bscoach.cantalay.com
   AUTH_ISSUER: https://auth.cantalay.com/realms/bscoach
   AUTH_AUDIENCE: bscoach-api
   AUTH_ALLOWED_AZP: bscoach-gateway
   KEYCLOAK_ADMIN_CLIENT_ID: bscoach-backend
   AUTH_GATEWAY_URL: https://auth.cantalay.com/auth/bscoach
-  PUBLIC_API_URL: https://api.bscoach.cantalay.com
-  PUBLIC_WEB_URL: https://bscoach.cantalay.com
+  # İP-32 kalıcı alan adı (davet bağlantıları, takvim beslemesi). Eski api.bscoach.cantalay.com da aynen hizmet verir.
+  PUBLIC_API_URL: https://api.bscoach.net
+  PUBLIC_WEB_URL: https://bscoach.net
   NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
   NOTIFY_CHANNELS: ""  # İP-06: push/email sağlayıcıları (APNs/FCM/SMTP gönderici) ürün sahibinde; kurulunca "push,email"
   # OTA (/updates): sertifika bs-coach-app/apps/app/certs/updates-certificate.pem; özel anahtar Vault OTA_SIGNING_KEY,
   # yayın belirteçleri UPDATES_PUBLISH_TOKENS (apps/bscoach/api).
   UPDATES_ENABLED: "true"
-  UPDATES_PUBLIC_URL: https://api.bscoach.cantalay.com/updates
+  # Varlık adresleri yayın anında manifest gövdesine yazılır (isteğin host'una göre değil): eski yayınlar eski adı,
+  # yeniler api.bscoach.net'i gösterir — iki ad da bu api; eski derlemeler ikisinden de indirir.
+  UPDATES_PUBLIC_URL: https://api.bscoach.net/updates
   UPDATES_CHANNELS: production,preview
   UPDATES_CODE_SIGNING_KEYID: main
   UPDATES_CODE_SIGNING_CERT_SHA256: "8a5d3dbb344e6df2c2db27dafa3dc52fde995f4977c0b957c044950064d2e4ac"
@@ -55,7 +58,7 @@ config:
   APP_LATEST_VERSION_IOS: "1.0.0"
   APP_LATEST_VERSION_ANDROID: "1.0.0"
   # Web istemcisinin BUILD_ID'siyle aynı tutulur (web values runtimeConfig.BUILD_ID): farklıysa "yeni sürüm hazır" şeridi.
-  WEB_BUILD_ID: "sha-7f2b88d"
+  WEB_BUILD_ID: "sha-06e9d6f"
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
