@@ -68,8 +68,8 @@ config:
   GATEWAY_MAIL_REALMS_BSCOACH_SOCIALWELCOME: "true"
   # Tela hesap e-postaları (2026-12-19; gönderici telatv.net SMTP2GO, SMTP_* ToDoGi ile ortak): kayıt doğrulaması + hoş
   # geldin + parola sıfırlama. Bağlantılar tela-web sayfalarına (/reset-password, /verify-email). DE şablonu auth-gateway #9.
-  # Destek adresi (SUPPORTEMAIL) telatv.net'e gelen posta yönlendirmesi kurulunca eklenecek.
   GATEWAY_MAIL_REALMS_TELA_FROM: "noreply@telatv.net"
+  GATEWAY_MAIL_REALMS_TELA_SUPPORTEMAIL: "support@telatv.net"
   GATEWAY_MAIL_REALMS_TELA_FROMNAME: "Tela"
   GATEWAY_MAIL_REALMS_TELA_APPNAME: "Tela"
   GATEWAY_MAIL_REALMS_TELA_APPURL: "https://telatv.net/app"

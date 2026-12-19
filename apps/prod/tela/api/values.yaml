@@ -37,7 +37,7 @@ config:
   TELA_COUNTRY_HEADER: ""          # GeoIP başlığı veren kenar katmanı gelince (docs/01 §3)
   TELA_CATALOG_INGEST: "false"
   TELA_SOURCE_REFRESH_WORKER: "false"
-  TELA_CATALOG_CONTACT: ops@cantalay.com
+  TELA_CATALOG_CONTACT: ops@telatv.net   # Wikimedia/TVmaze User-Agent iletişimi (Squarespace yönlendirmesi, 2026-12-19)
   # Demo paneli (ADR-T024): istemciler bu adresten alır; videolar iç servisten (tela-demo-media) aktarılır
   TELA_DEMO_PUBLIC_BASE: https://api.telatv.net/demo
   TELA_DEMO_MEDIA_URL: http://tela-demo-media.tela-demo-media.svc.cluster.local
