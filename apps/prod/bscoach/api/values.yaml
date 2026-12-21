@@ -9,8 +9,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-e840954"
-  digest: "sha256:dc03be38fd408f9b55e570d68fb7cea922736def6d6c5d2fbd6f0ea6c567b46a"
+  tag: "sha-640b531"
+  digest: "sha256:0348be0b54600cc4bd30a288774055905a32a01d4803d922edf6d5a20593e1e5"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -60,7 +60,7 @@ config:
   APP_LATEST_VERSION_IOS: "1.0.0"
   APP_LATEST_VERSION_ANDROID: "1.0.0"
   # Web istemcisinin BUILD_ID'siyle aynı tutulur (web values runtimeConfig.BUILD_ID): farklıysa "yeni sürüm hazır" şeridi.
-  WEB_BUILD_ID: "sha-5d29df4"
+  WEB_BUILD_ID: "sha-1456807"
   # Z05 bayraklarının ortam değeri (panel ezmesi bunu geçersiz kılar). accountEmails: A04 doğrulama + hoş geldin + A06
   # parola sıfırlama gateway e-postaları (2026-12-18, K-229). emailVerification (doğrulama kapısı) kapalı kalır.
   # inviteEmails: e-postayla yapılan davette davet postası (İP-33, K-230).
