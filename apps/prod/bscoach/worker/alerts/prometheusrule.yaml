@@ -90,6 +90,13 @@ spec:
           annotations:
             runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachnotifyfailing"
             summary: "bscoach bildirim teslimi: 15 dakikada denemelerin {{ $value | humanizePercentage }}'i hata (notify)"
+        # İP-49 (K-293): bildirim satırı 5 denemede de işlenemedi — o bildirim gitmedi.
+        - alert: BscoachNotificationLost
+          expr: sum by (stage) (increase(bscoach_notification_errors_total{namespace="bscoach-worker",result="failed"}[1h])) > 0
+          labels: { severity: warning, project: bscoach }
+          annotations:
+            runbook_url: "https://github.com/cantalay/bs-coach-be/blob/main/docs/RUNBOOK.md#bscoachnotificationlost"
+            summary: "bscoach bildirim ({{ $labels.stage }}): deneme sınırı doldu, bildirim gönderilemedi"
         # İP-33b (K-231): davet postası kötüye kullanım şüphesi — 24 saatte ≥3 kez sınıra takılan davet eden ya da alan
         # (worker invitation_email_status her 30 sn ölçer; kişi/alan kimliği etikette YOK — denetim kaydı
         # `invitation.email_limited`, platform paneli Denetim'den bakılır).

@@ -9,8 +9,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-7865c4c"
-  digest: "sha256:98710184f3ab91c94a0335c1a1e5d932391c8298be5908dcb7cdd10170d25e03"
+  tag: "sha-c768b9d"
+  digest: "sha256:aef0bcea65510c055a94ea70d82ee66727a5a6d5a4d7b019868e0c2c351da16d"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -86,7 +86,9 @@ probes:
   startup:
     enabled: true
     path: /health/startup
-    failureThreshold: 30
+    # İP-49: api migration'ı dinlemeden önce koşar; uzun migration'da pod öldürülüp baştan başlamasın (10 dk pay).
+    # Eski pod bu sürede hizmette kalır (maxUnavailable 0).
+    failureThreshold: 300
     periodSeconds: 2
   readiness:
     enabled: true
