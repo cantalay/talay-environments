@@ -37,7 +37,7 @@ config:
   # Keycloak yönetim API'sinden (istemci todogi-worker, yalnız manage-users; sır Vault apps/todogi/api KEYCLOAK_ADMIN_CLIENT_SECRET).
   KEYCLOAK_ADMIN_CLIENT_ID: todogi-worker
   AUTH_GATEWAY_URL: https://auth.cantalay.com/auth/todogi
-  CORS_ORIGINS: https://todogi.net
+  CORS_ORIGINS: https://todogi.net,https://admin.todogi.net
   PUBLIC_API_URL: https://api.todogi.net
   # İP-20 hesap silme: bekleme yok (girişli akış hemen siler); KVKK formu bu kutuya (D11 yönlendirmesi ürün sahibinde)
   ACCOUNT_DELETION_GRACE_DAYS: "0"
