@@ -7,8 +7,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/todogi-web
-  tag: "sha-4e4235e"
-  digest: "sha256:14e9121f194a98691944a917aec9343d1e097f19d57106f88c6d77c2e9293df1"
+  tag: "sha-4af535d"
+  digest: "sha256:0e849b54007bfbc6eb90154a888b488dd1418c5891ea786c3db344065ed967f6"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -23,7 +23,7 @@ runtimeConfig:
   WS_URL: wss://api.todogi.net/v1/ws
   AUTH_URL: https://auth.cantalay.com
   AUTH_REALM: todogi
-  BUILD_ID: "sha-4e4235e"
+  BUILD_ID: "sha-4af535d"
 
 nginx:
   existingConfigMap: todogi-webapp-nginx
