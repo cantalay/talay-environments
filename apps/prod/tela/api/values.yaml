@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-ddb866b"
-  digest: "sha256:68b76ba949a48cb096a1d5eb72843aabe7e6ba8dab856b1e9b658410c8166282"
+  tag: "sha-5dc6bde"
+  digest: "sha256:4a9b63371725033f2c835983ec28e3086969b03557918411d1a20f473a9ec5f0"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -42,6 +42,9 @@ config:
   TELA_DEMO_PUBLIC_BASE: https://api.telatv.net/demo
   TELA_DEMO_MEDIA_URL: http://tela-demo-media.tela-demo-media.svc.cluster.local
   DB_POOL_SIZE: "8"
+  # tela-docs docs/28 §5: tek kötü sorgu ya da dolu havuz API'yi kilitlemesin (işçide sınır yok)
+  DB_CONNECTION_TIMEOUT_MS: "5000"
+  DB_STATEMENT_TIMEOUT_MS: "20000"
   TELA_CATALOG_DB_POOL: "6"
   # OTA güncellemeleri (tela-docs docs/23, ADR-T031). Gizliler (imza anahtarları, belirteç özetleri) Vault apps/tela/api'den.
   TELA_OTA_ENABLED: "true"
