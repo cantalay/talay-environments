@@ -5,8 +5,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/vitafinder-core
-  tag: "sha-c2d0e2f"
-  digest: "sha256:932bbe9e773f77f33b2f7cd7ae96bc553a99f2fa5818b79d98be8cc8f29fe547"
+  tag: "sha-4848cd2"
+  digest: "sha256:f0c0187ef3f90be20912d11cc4ff6cc9a212fd46443b55ebd8e9cd700cd8a32b"
   pullPolicy: IfNotPresent
 
 registrySecret:
