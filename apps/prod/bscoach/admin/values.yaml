@@ -9,8 +9,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-web
-  tag: "sha-1456807"
-  digest: "sha256:9634afc085e0fb9ac1f8f6bd07ccad78490e1ab119dbd13c3ec3396fe1eed897"
+  tag: "sha-d180787"
+  digest: "sha256:1274300b3453f11b39510710e39853385e7e038cbaa6b7389613d9f2d92b169e"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -25,7 +25,7 @@ runtimeConfig:
   AUTH_URL: https://auth.cantalay.com
   AUTH_REALM: bscoach
   WEB_URL: https://admin.bscoach.net
-  BUILD_ID: "sha-1456807"
+  BUILD_ID: "sha-d180787"
   SURFACE: platform
 
 nginx:
