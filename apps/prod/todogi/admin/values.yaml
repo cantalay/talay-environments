@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/todogi-admin
-  # TODO(deploy): todogi-app main'e birleşince admin.yml'ın ürettiği sha-<7> + digest ile değiştirilir.
-  tag: "sha-0000000"
+  tag: "sha-fa40e9d"
+  digest: "sha256:bf070ecdbeb2c2ded8f35c25a0c2261e81b5b3d359d03582e619fa076d05a1d7"
   pullPolicy: IfNotPresent
 
 registrySecret:
