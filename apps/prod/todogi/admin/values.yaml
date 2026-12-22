@@ -1,0 +1,47 @@
+# ToDoGi yönetim paneli (cantalay/todogi-app apps/admin, Vite + React): salt okuma; API https://api.todogi.net/v1/admin/*
+# (realm rolü admin), giriş auth-gateway /auth/todogi (e-posta + Google/Apple; dönüş /signin/callback).
+# Güvenlik başlıkları, CSP, noindex ve SPA dönüşü nginx/default.conf'ta.
+fullnameOverride: todogi-admin
+environment: prod
+partOf: todogi
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cantalay/todogi-admin
+  # TODO(deploy): todogi-app main'e birleşince admin.yml'ın ürettiği sha-<7> + digest ile değiştirilir.
+  tag: "sha-0000000"
+  pullPolicy: IfNotPresent
+
+registrySecret:
+  enabled: true
+  remoteKey: platform/registry/ghcr
+  targetName: ghcr-pull
+
+containerPort: 8080
+
+runtimeConfig:
+  API_URL: https://api.todogi.net
+  AUTH_URL: https://auth.cantalay.com
+  AUTH_REALM: todogi
+  ENVIRONMENT: prod
+
+nginx:
+  existingConfigMap: todogi-admin-nginx
+  configRevision: "1"
+
+networkPolicy:
+  enabled: true
+  denyEgress: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false

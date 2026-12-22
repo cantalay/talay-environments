@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: todogi-admin
+  labels:
+    app.kubernetes.io/name: todogi-admin
+    app.kubernetes.io/part-of: todogi
+    talay.io/environment: prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: todogi-admin-tls
+      hosts:
+        - admin.todogi.net
+  rules:
+    - host: admin.todogi.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: todogi-admin
+                port:
+                  number: 80
