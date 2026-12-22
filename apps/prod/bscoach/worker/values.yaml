@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/bscoach-server
-  tag: "sha-2194e9d"
-  digest: "sha256:9cbf52caabf215bad24100e93219dafdbf48b37c42935d3efc5dc1bc93193d3d"
+  tag: "sha-7c783d2"
+  digest: "sha256:47d8d0a847c1c60b56944d4979e6ed81b497f106f729d3bcb0c211cde868c4ae"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -35,6 +35,9 @@ config:
   # İP-06 şablon bildirim kanalları (N01…DY…) KAPALI kalır. İP-33 davet e-postası bundan bağımsız: APP_FLAGS.inviteEmails
   # + notify `bscoach` uygulamasının SMTP2GO sağlayıcısı (BS Coach <noreply@bscoach.net>), kategori `invite` (K-230).
   NOTIFY_CHANNELS: ""
+  # İP-48: yayından ÖNCE birikmiş imha adayları (silinmiş kulüp/hesap/sporcu kalıntısı). false = worker yalnız sayar.
+  # Açmak GERİ ALINAMAZ ve yalnız ürün sahibi kararıdır (bs-coach-be docs/RUNBOOK.md "Birikmiş imha adayları").
+  ERASURE_BACKLOG_ENABLED: "false"
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
