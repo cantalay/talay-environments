@@ -6,8 +6,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/conquest-server
-  tag: "sha-0054dd9"
-  digest: "sha256:74f3d7e7d59299e70647060d958426f13c5a230e380e03d6fc9d8712e0b42cde"
+  tag: "sha-4b25632"
+  digest: "sha256:7f561c273e308718ff549a97d7afe6bc0c8e7db2ac9e7558c17b58d5e0f7eb36"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -46,6 +46,12 @@ config:
   DOTNET_GCConserveMemory: "5"
   # docs/41 §4: bulmaca üretimi CPU yoğun; pod'un CPU sınırı yok, paylaşımlı düğümde aynı anda en çok 3 üretim.
   Puzzles__MaxConcurrentGenerations: "3"
+  # Faz 39 (docs/71 §3): şehir bulmacaları boş zamanda önceden üretilir (~19 bin şablon, ~60 MB, yarım çekirdekle bir gün kadar).
+  Puzzles__Prewarm: "true"
+  Puzzles__PrewarmDutyCycle: "0.5"
+  # Sıkıştırılmış dünya kaydı ilk gün KAPALI: eski imaj (sha-0054dd9) onu okuyamaz, geri dönüş açık kalsın. Sorunsuz bir günün
+  # ardından "true". Açıldıktan sonra eski imaja dönmeden önce kapatılır ve dünyaların bir kez yazılması beklenir.
+  Conquest__Database__CompactWorldState: "false"
 
 externalSecret:
   enabled: true
@@ -74,6 +80,8 @@ probes:
     path: /health/live
     initialDelaySeconds: 15
     periodSeconds: 20
+    # Bellek dolunca süreç ayakta kalıp yanıt vermeyebilir (docs/71 §7): 2 dk yerine 1 dk içinde yenilensin.
+    failureThreshold: 3
 
 serviceMonitor:
   enabled: true
