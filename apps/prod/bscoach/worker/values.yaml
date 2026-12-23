@@ -37,7 +37,7 @@ config:
   NOTIFY_CHANNELS: ""
   # İP-48: yayından ÖNCE birikmiş imha adayları (silinmiş kulüp/hesap/sporcu kalıntısı). false = worker yalnız sayar.
   # Açmak GERİ ALINAMAZ ve yalnız ürün sahibi kararıdır (bs-coach-be docs/RUNBOOK.md "Birikmiş imha adayları").
-  ERASURE_BACKLOG_ENABLED: "false"
+  ERASURE_BACKLOG_ENABLED: "true"
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
