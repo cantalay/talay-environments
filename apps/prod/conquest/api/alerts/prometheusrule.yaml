@@ -42,8 +42,39 @@ spec:
           annotations:
             summary: "conquest-api hazır değil (PostgreSQL veya Orleans silosu)"
         - alert: ConquestMemoryHigh
-          expr: max(container_memory_working_set_bytes{namespace="conquest-api",container!=""}) > 650 * 1024 * 1024
+          expr: max(container_memory_working_set_bytes{namespace="conquest-api",container!=""}) > 870 * 1024 * 1024
           for: 15m
           labels: { severity: warning, project: conquest }
           annotations:
-            summary: "conquest-api bellek kullanımı 650 MiB üzerinde (sınır 768 MiB)"
+            summary: "conquest-api bellek kullanımı 870 MiB üzerinde (sınır 1 GiB)"
+    # Hedef: %99 (cantalay/conquorer docs/71 §7). Prometheus 15 gün saklar, pencere 14 gün; %1 bütçe ≈ 3 saat 20 dk.
+    - name: conquest-slo
+      interval: 1m
+      rules:
+        - record: conquest:ready:bool
+          expr: max(kube_pod_status_ready{namespace="conquest-api",condition="true"}) or vector(0)
+        - record: conquest:requests_ok:ratio_5m
+          expr: |
+            1 - (sum(rate(http_server_request_duration_seconds_count{namespace="conquest-api",http_response_status_code=~"5.."}[5m])) or vector(0))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="conquest-api"}[5m])), 1e-9)
+        - record: conquest:client_crash_free:ratio_1d
+          expr: |
+            1 - (sum(increase(conquest_client_crashes_total{namespace="conquest-api"}[1d])) or vector(0))
+              / clamp_min(sum(increase(conquest_client_sessions_total{namespace="conquest-api"}[1d])), 1)
+        - alert: ConquestAvailabilityBelow99
+          expr: avg_over_time(conquest:ready:bool[14d]) < 0.99
+          for: 10m
+          labels: { severity: critical, project: conquest }
+          annotations:
+            summary: "Colony Conquest son 14 günde %99 erişilebilirliğin altında ({{ $value | humanizePercentage }})"
+        - alert: ConquestErrorBudgetBurn
+          expr: avg_over_time(conquest:ready:bool[1h]) < 0.856 and avg_over_time(conquest:ready:bool[5m]) < 0.856
+          labels: { severity: critical, project: conquest }
+          annotations:
+            summary: "Colony Conquest hata bütçesi hızla eriyor: bu hızla 14 günlük pay bir günde biter"
+        - alert: ConquestClientCrashFreeBelow99
+          expr: conquest:client_crash_free:ratio_1d < 0.99 and sum(increase(conquest_client_sessions_total{namespace="conquest-api"}[1d])) > 100
+          for: 30m
+          labels: { severity: warning, project: conquest }
+          annotations:
+            summary: "Telefonlarda çökmesiz oturum oranı %99'un altında ({{ $value | humanizePercentage }})"
