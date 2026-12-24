@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-ac38cad"
-  digest: "sha256:690e098318ccb5f3ef21b5a7a436c28a0f2e86da047eb8cdb313cb3374544c7e"
+  tag: "sha-7f03c7b"
+  digest: "sha256:4346a61ee7b259e17f342b96bf2c53e30e46c593ce2f18b5072debec860eb075"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -30,6 +30,8 @@ config:
   SPRING_PROFILES_ACTIVE: prod
   SERVER_PORT: "8080"
   DEPLOYMENT_ENVIRONMENT: prod
+  # Sağlayıcı istekleri izlenmez: tam adres kullanıcı adı ve parola taşır (tela-docs docs/31 §2)
+  OTEL_INSTRUMENTATION_APACHE_HTTPCLIENT_ENABLED: "false"
   KEYCLOAK_ISSUER_URI: https://auth.cantalay.com/realms/tela
   KEYCLOAK_AUDIENCE: tela-api
   CORS_ORIGINS: https://telatv.net,https://admin.telatv.net,https://tela.cantalay.com,https://admin.tela.cantalay.com
