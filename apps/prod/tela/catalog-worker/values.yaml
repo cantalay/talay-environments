@@ -8,8 +8,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/tela-api
-  tag: "sha-d7dcb0d"
-  digest: "sha256:135dda97a7354f2d916542d253691b014bcd1178b820aaf26d50a96d9289bc54"
+  tag: "sha-d574612"
+  digest: "sha256:5bca0b0dd3e3358e22ef492ddd8e4257bbd3fe292b114cc5a5e78dc1d1b3aed0"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -22,7 +22,7 @@ runtime:
   java:
     agent:
       enabled: true
-    toolOptions: "-Xms64m -Xmx192m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000"
+    toolOptions: "-Xms64m -Xmx448m -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000"
 
 containerPort: 8080
 
@@ -46,7 +46,7 @@ config:
   # OTA günlük temizliği (docs/23 §3.3); imza anahtarı gerekmez
   TELA_OTA_ENABLED: "true"
   TELA_OTA_GC: "true"
-  # Ortak bellek bütçesi (tela-docs docs/25): worker yığını 192m
+  # Ortak bellek bütçesi (tela-docs docs/25): worker yığını 448m; 245 bin satırlık liste 384m ister (docs/32)
   TELA_MEMORY_BUDGET_MB: "96"
 
 externalSecret:
@@ -83,7 +83,7 @@ serviceMonitor:
 resources:
   requests:
     cpu: 250m
-    memory: 640Mi
+    memory: 768Mi
   limits:
     memory: 1Gi
 
