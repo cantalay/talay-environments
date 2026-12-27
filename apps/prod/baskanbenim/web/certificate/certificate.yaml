@@ -1,0 +1,19 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: baskanbenim-web-tls
+  labels:
+    app.kubernetes.io/name: baskanbenim-web
+    app.kubernetes.io/part-of: baskanbenim
+    talay.io/environment: prod
+spec:
+  secretName: baskanbenim-web-tls
+  dnsNames:
+    - master.cantalay.com
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt
+  usages:
+    - digital signature
+    - key encipherment
