@@ -77,6 +77,10 @@ config:
   GATEWAY_MAIL_REALMS_TELA_DEFAULTLOCALE: "en"
   GATEWAY_MAIL_REALMS_TELA_RESETURL: "https://telatv.net/reset-password"
   GATEWAY_MAIL_REALMS_TELA_VERIFYURL: "https://telatv.net/verify-email"
+  # Google / Apple (talay-identity tela_social_login): yeni hesaba hoş geldin e-postası; parolalı + onaysız hesaba sosyal girişte
+  # ikinci denetim (birincisi Keycloak akışında).
+  GATEWAY_MAIL_REALMS_TELA_SOCIALWELCOME: "true"
+  GATEWAY_REALMS_TELA_IDENTITYMETHODS: "true"
   CORS_ALLOWED_ORIGINS: "https://todogi.net,https://vita-pick.com,https://admin.vita-pick.com,https://finance.cantalay.com,https://admin.colonycon.art,https://notify.cantalay.com,https://telatv.net,https://admin.telatv.net,https://tela.cantalay.com,https://admin.tela.cantalay.com,https://bscoach.cantalay.com,https://admin.bscoach.cantalay.com,https://bscoach.net,https://admin.bscoach.net,https://admin.todogi.net"
 
 externalSecret:
