@@ -1,0 +1,41 @@
+# Başkan Benim tanıtım sayfası ve APK indirme (baskan-benim web/, scripts/site.sh yayin). APK imajın içindedir.
+fullnameOverride: baskanbenim-web
+environment: prod
+partOf: baskanbenim
+replicaCount: 1
+
+image:
+  repository: ghcr.io/cantalay/baskanbenim-web
+  tag: "sha-40d9df7"
+  digest: "sha256:6bbdd03347a92e9f8b532f0ee27fb6e2b133e5af3739d88ce40bbed01d2b966c"
+  pullPolicy: IfNotPresent
+
+registrySecret:
+  enabled: true
+  remoteKey: platform/registry/ghcr
+  targetName: ghcr-pull
+
+containerPort: 8080
+
+runtimeConfig: {}
+
+nginx:
+  existingConfigMap: baskanbenim-web-nginx
+  configRevision: "1"
+
+networkPolicy:
+  enabled: true
+  denyEgress: true
+
+resources:
+  requests:
+    cpu: 5m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false

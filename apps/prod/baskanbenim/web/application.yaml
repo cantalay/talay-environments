@@ -1,0 +1,6 @@
+name: baskanbenim-web
+environment: prod
+namespace: baskanbenim-web
+chartPath: charts/talay-web
+valuesFile: apps/prod/baskanbenim/web/values.yaml
+manifestsPath: apps/prod/baskanbenim/web

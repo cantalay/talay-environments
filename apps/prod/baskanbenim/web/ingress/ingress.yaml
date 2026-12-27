@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: baskanbenim-web
+  labels:
+    app.kubernetes.io/name: baskanbenim-web
+    app.kubernetes.io/part-of: baskanbenim
+    talay.io/environment: prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: baskanbenim-web-tls
+      hosts:
+        - master.cantalay.com
+  rules:
+    - host: master.cantalay.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: baskanbenim-web
+                port:
+                  number: 80
