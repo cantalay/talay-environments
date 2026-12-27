@@ -37,6 +37,8 @@ config:
   GATEWAY_REALMS_CONQUEST_PLATFORMLOGIN: "true"
   # BS Coach: mobil oturum offline token (talay-identity bscoach offline_access). Web origin CORS listesinde.
   GATEWAY_REALMS_BSCOACH_OFFLINEACCESS: "true"
+  # İP-76: /auth/bscoach/identities (Google/Apple); düğmeler uygulama bayraklarıyla ayrıca kapalı
+  GATEWAY_REALMS_BSCOACH_IDENTITYMETHODS: "true"
   # Varsayılan realm (todogi): mobil uzun oturum için offline token (İP-04).
   KEYCLOAK_OFFLINE_ACCESS: "true"
   # Giriş yöntemleri (GET/DELETE /auth/todogi/identities, /social mode=link) yalnız varsayılan realm (todogi) için.
@@ -65,7 +67,8 @@ config:
   GATEWAY_MAIL_REALMS_BSCOACH_DEFAULTLOCALE: "tr"
   GATEWAY_MAIL_REALMS_BSCOACH_RESETURL: "https://bscoach.net/reset-password"
   GATEWAY_MAIL_REALMS_BSCOACH_VERIFYURL: "https://bscoach.net/verify-email"
-  GATEWAY_MAIL_REALMS_BSCOACH_SOCIALWELCOME: "true"
+  # İP-76: kayıt adımı (yaş kapısı) bitmeden silinen hesaba hoş geldin postası gitmesin
+  GATEWAY_MAIL_REALMS_BSCOACH_SOCIALWELCOME: "false"
   # Tela hesap e-postaları (2026-12-19; gönderici telatv.net SMTP2GO, SMTP_* ToDoGi ile ortak): kayıt doğrulaması + hoş
   # geldin + parola sıfırlama. Bağlantılar tela-web sayfalarına (/reset-password, /verify-email). DE şablonu auth-gateway #9.
   GATEWAY_MAIL_REALMS_TELA_FROM: "noreply@telatv.net"
