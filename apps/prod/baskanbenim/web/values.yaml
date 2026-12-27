@@ -6,8 +6,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/baskanbenim-web
-  tag: "sha-40d9df7"
-  digest: "sha256:6bbdd03347a92e9f8b532f0ee27fb6e2b133e5af3739d88ce40bbed01d2b966c"
+  tag: "sha-9b640eb"
+  digest: "sha256:28e11343866abeafc5375a7d18bc4adc91ca4e4a1c2bafad92b5d8767b1e1356"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -21,7 +21,7 @@ runtimeConfig: {}
 
 nginx:
   existingConfigMap: baskanbenim-web-nginx
-  configRevision: "1"
+  configRevision: "2"
 
 networkPolicy:
   enabled: true
