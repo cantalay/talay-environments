@@ -32,9 +32,9 @@ config:
   AUTH_ISSUER: https://auth.cantalay.com/realms/bscoach
   KEYCLOAK_ADMIN_CLIENT_ID: bscoach-backend
   NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
-  # İP-06 şablon bildirim kanalları (N01…DY…) KAPALI kalır. İP-33 davet e-postası bundan bağımsız: APP_FLAGS.inviteEmails
+  # İP-06 şablon bildirimleri (N01…DY…) yalnız push ile AÇIK (2026-12-28); e-posta kanalı kapalı. Kapatma: "". İP-33 davet e-postası bundan bağımsız: APP_FLAGS.inviteEmails
   # + notify `bscoach` uygulamasının SMTP2GO sağlayıcısı (BS Coach <noreply@bscoach.net>), kategori `invite` (K-230).
-  NOTIFY_CHANNELS: ""
+  NOTIFY_CHANNELS: "push"
   # İP-48: yayından ÖNCE birikmiş imha adayları (silinmiş kulüp/hesap/sporcu kalıntısı). false = worker yalnız sayar.
   # Açmak GERİ ALINAMAZ ve yalnız ürün sahibi kararıdır (bs-coach-be docs/RUNBOOK.md "Birikmiş imha adayları").
   ERASURE_BACKLOG_ENABLED: "true"

@@ -42,9 +42,9 @@ config:
   PUBLIC_API_URL: https://api.bscoach.net
   PUBLIC_WEB_URL: https://bscoach.net
   NOTIFY_INTERNAL_URL: http://notify-api-internal.notify-api.svc.cluster.local
-  # İP-06 şablon bildirim kanalları (N01…DY…) KAPALI kalır. İP-33 davet e-postası bundan bağımsız: APP_FLAGS.inviteEmails
+  # İP-06 şablon bildirimleri (N01…DY…) yalnız push ile AÇIK (2026-12-28); e-posta kanalı kapalı. Kapatma: "". İP-33 davet e-postası bundan bağımsız: APP_FLAGS.inviteEmails
   # + notify `bscoach` uygulamasının SMTP2GO sağlayıcısı (BS Coach <noreply@bscoach.net>), kategori `invite` (K-230).
-  NOTIFY_CHANNELS: ""
+  NOTIFY_CHANNELS: "push"
   # OTA (/updates): sertifika bs-coach-app/apps/app/certs/updates-certificate.pem; özel anahtar Vault OTA_SIGNING_KEY,
   # yayın belirteçleri UPDATES_PUBLISH_TOKENS (apps/bscoach/api).
   UPDATES_ENABLED: "true"
