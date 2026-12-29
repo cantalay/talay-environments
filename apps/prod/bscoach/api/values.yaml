@@ -65,7 +65,8 @@ config:
   # parola sıfırlama gateway e-postaları (2026-12-18, K-229). emailVerification (doğrulama kapısı) kapalı kalır.
   # inviteEmails: e-postayla yapılan davette davet postası (İP-33, K-230).
   # minorAccounts: 18 altı sporcunun kendi hesabı, yalnız veli onayıyla (İP-70; ürün sahibi kararı 2026-12-27).
-  APP_FLAGS: '{"accountEmails":true,"inviteEmails":true,"minorAccounts":true}'
+  # socialGoogle + socialApple: Google ve Apple ile giriş (İP-76); yalnız birlikte açılır (App Review 4.8).
+  APP_FLAGS: '{"accountEmails":true,"inviteEmails":true,"minorAccounts":true,"socialGoogle":true,"socialApple":true}'
   OTEL_NODE_DISABLED_INSTRUMENTATIONS: fs,dns,net
   OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process,serviceinstance
 
