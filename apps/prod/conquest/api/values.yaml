@@ -6,8 +6,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/conquest-server
-  tag: "sha-4b25632"
-  digest: "sha256:7f561c273e308718ff549a97d7afe6bc0c8e7db2ac9e7558c17b58d5e0f7eb36"
+  tag: "sha-36e2407"
+  digest: "sha256:37476a3f27112ce6699f3685797736cf48ecf268a83636ce964811b13916edfc"
   pullPolicy: IfNotPresent
 
 registrySecret:
@@ -29,10 +29,16 @@ config:
   # admin: yönetim paneli API'si /admin/v1 (docs/55). Tarayıcıdan yalnız panelin kökeni (app-standards §13, '*' yok).
   Conquest__Roles: api,silo,worker,admin
   CORS_ORIGINS: https://admin.colonycon.art
-  # docs/56 §2.2: push. iOS → APNs (Vault APNS_AUTH_KEY + aşağıdaki kimlikler), Android → FCM (Vault FCM_SERVICE_ACCOUNT_JSON +
-  # Push__Android__*). Anahtar yokken o platformun cihazları atlanır, oyun çalışır.
-  Notifications__Sender: Platform
-  Apns__BundleId: com.cantalay.colony   # iOS paket kimliği (yeni Apple ekibi); Android com.cantalay.colonyconquest
+  # docs/78: push, merkezi bildirim servisi notify üzerinden (APNs ve Firebase anahtarları orada; burada yalnız Vault
+  # NOTIFY_API_KEY, kapsam send+devices). Geri dönüş: Notifications__Sender: Platform (anahtarsız = push kapalı).
+  Notifications__Sender: Notify
+  Notify__BaseUrl: http://notify-api-internal.notify-api.svc.cluster.local
+  Notify__Platforms: ios,android
+  # google-services.json'daki açık istemci kimlikleri (gizli değil; oyun /v1/config'ten alır).
+  Push__Android__ProjectId: vita-pick
+  Push__Android__ApplicationId: "1:399052422453:android:79a78c11c5f8aee950e07c"
+  Push__Android__ApiKey: AIzaSyBS6BXCqoEhAUtOiCo8PTqGhNW3kY24W8o
+  Push__Android__SenderId: "399052422453"
   Conquest__Orleans__Clustering: Localhost
   Conquest__Orleans__Storage: AdoNet
   DB_POOL_MAX: "8"
