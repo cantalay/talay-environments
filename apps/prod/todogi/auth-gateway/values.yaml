@@ -4,8 +4,8 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cantalay/todogi-auth-gateway
-  tag: "sha-abcac03"
-  digest: "sha256:50a9337dd5f947b8da69923162da551c1c1e70461e6725015dceec55b5be2c78"
+  tag: "sha-e650e69"
+  digest: "sha256:989d16ca0f8b543e7aa3afaee189e68c2f7f219d40b05e1122d35b55fd8e6df7"
   pullPolicy: IfNotPresent
 
 registrySecret:
